@@ -15,8 +15,9 @@ import { ReplicaBoard } from '../p2p/ReplicaBoard';
 import { compareTaskKey, compareTaskRecord, isTerminalState, normTask, recordFromTask, taskFromRecord, taskKey, type Replica } from '../p2p/replica';
 import { Rng } from '../world/rng';
 import type { DropType, NoFlyShape, NoFlyZone, PadData, RadioZone, Vec3, WindField, WorldData } from '../world/types';
-import { CentralHub, type HubDrone } from './CentralHub';
-import { allocationOf, isFenced, isP2P, SERVICES, usesRadioMap, type SystemId } from './systems';
+import { CentralHub, type HubDrone, type HubView } from './CentralHub';
+import { LeaderElectService } from './LeaderElectService';
+import { allocationOf, dependsOnHub, depotFence, isFenced, isP2P, SERVICES, usesRadioMap, type SystemId } from './systems';
 import { drainPct, enduranceBoundS, makeEnergyModel, type EnergyModel } from './Battery';
 import { applyScenario, SIM } from './config';
 import { DRONE_COLORS, DroneAgent } from './DroneAgent';
@@ -211,6 +212,10 @@ export class SimulationEngine {
   readonly system: SystemId;
   /** Central hub of the `central_*` baselines (null for decentralised systems). */
   hub: CentralHub | null = null;
+  /** `leader_elect` (Decision 26): Raft election and leader dispatch once the hub is dead (null otherwise). */
+  election: LeaderElectService | null = null;
+  /** What drone controllers read as their dispatch channel: the hub, or under `leader_elect` hub-then-leader. */
+  private dispatchView: HubView | null = null;
   /**
    * Under `pact` every drone and depot is a P2P node with its own replica (src/p2p); `board` is then a read-only
    * ledger: the CRDT merge of every node's writes, for the UI, stats and convergence checks. Agents never read it.
@@ -244,7 +249,7 @@ export class SimulationEngine {
     this.baseWind = world.wind;
     this.baseWindParams = { mean_mps: world.wind.mean, dir_deg: world.wind.dirDeg, gust_mps: world.wind.gust };
     this.windParams = { ...this.baseWindParams };
-    this.board = new TaskBoard({ leaseTtlS: scenario.policy.lease_ttl_s, tCommitS: scenario.policy.t_commit_s, fenced: isFenced(scenario.system ?? 'pact') });
+    this.board = new TaskBoard({ leaseTtlS: scenario.policy.lease_ttl_s, tCommitS: scenario.policy.t_commit_s, fenced: boardFenced(scenario.system ?? 'pact') });
     this.workload = new WorkloadGenerator(world, scenario, new Rng(world.seed + 11));
     this.faults = new FaultInjector(scenario.faults, this.faultHooks());
     this.init();
@@ -254,7 +259,7 @@ export class SimulationEngine {
 
   private init(): void {
     const s = this.scenario;
-    this.board = new TaskBoard({ leaseTtlS: s.policy.lease_ttl_s, tCommitS: s.policy.t_commit_s, fenced: isFenced(this.system) });
+    this.board = new TaskBoard({ leaseTtlS: s.policy.lease_ttl_s, tCommitS: s.policy.t_commit_s, fenced: boardFenced(this.system) });
     this.workload = new WorkloadGenerator(this.world, s, new Rng(this.world.seed + 11));
     this.faults = new FaultInjector(s.faults, this.faultHooks());
     this.agents = [];
@@ -281,6 +286,7 @@ export class SimulationEngine {
     this.droneSeq = 0;
     this.roster = [];
     this.hub = allocationOf(this.system) === 'central' ? new CentralHub(s.policy.auction_period_s) : null;
+    this.initElection();
     // re-open every closable zone and clear fault-added zones
     for (const z of this.obstacles.allNoFly) if (z.closable && z.active) this.obstacles.setZoneActive(z.id, false);
     for (let i = this.obstacles.allNoFly.length - 1; i >= 0; i--) if (this.obstacles.allNoFly[i].source === 'fault') this.obstacles.allNoFly.splice(i, 1);
@@ -327,6 +333,8 @@ export class SimulationEngine {
       gossipPeriodS: p.gossip_period_s,
       // Decision 22: radio-shadow-aware ownership under `pact`; `pact_fixed_lease` is the ablation without it
       radioMap: { enabled: usesRadioMap(this.system), cruiseSpeedMps: this.scenario.fleet.speed_mps },
+      // Decision 25: only the evaluation ablation `pact_nofence` turns the depot's epoch fence off
+      fence: depotFence(this.system),
     });
     // TC-09 physical evidence: quorum votes only from observers that expected to hear the drone (nominal range x the
     // map's static radio zones, its position bounded by 1.5 x cruise speed since last located), and silence only past
@@ -517,6 +525,46 @@ export class SimulationEngine {
     return this.windParams;
   }
 
+  /** `leader_elect` only: the election service and the hub-then-leader dispatch view (Decision 26). */
+  private initElection(): void {
+    this.election = null;
+    this.dispatchView = this.hub;
+    if (this.system !== 'leader_elect' || !this.hub) return;
+    const hub = this.hub;
+    const el = new LeaderElectService({
+      net: this.net,
+      seed: this.world.seed,
+      roster: () => this.roster,
+      statusOf: (id) => {
+        const a = this.agents.find((x) => x.id === id);
+        if (!a) return null;
+        const c = a.controller;
+        return { idle: c.phase === 'idle' && !c.taskId && !a.depleted, pos: { x: a.body.pos.x, y: a.body.pos.y, z: a.body.pos.z }, battery: a.body.battery };
+      },
+      ctxFor: (id, st, now) => {
+        const a = this.agents.find((x) => x.id === id);
+        if (!a) return null;
+        const pad = this.world.pads.find((p) => p.id === a.controller.padId) ?? a.pad;
+        return { pos: st.pos, battery: st.battery, capacityKg: a.capacityKg, now, energy: this.energy, wind: this.world.wind, homePad: pad.pos, socReserve: this.scenario.policy.soc_reserve, obstacles: this.obstacles };
+      },
+      openTasks: () => this.board.open(),
+      localTime: (id) => this.clocks.get(id)?.nowLocal() ?? this.time,
+      event: (type, agent, data) => {
+        if (type === 'leader_elected' || type === 'leader_stepdown') this.note('info', `${agent} ${type === 'leader_elected' ? 'elected leader' : 'stepped down'} (term ${data.term})`, agent, type, data);
+        else this.events.push({ t: this.time, agent, type, data });
+      },
+      planPeriodS: this.scenario.policy.auction_period_s,
+    });
+    this.election = el;
+    this.dispatchView = {
+      assignmentFor: (id) => (hub.alive ? hub.assignmentFor(id) : el.dispatch.assignmentFor(id)),
+      consume: (id) => {
+        hub.consume(id);
+        el.dispatch.consume(id);
+      },
+    };
+  }
+
   // ---- fleet -----------------------------------------------------------------------------------------
 
   private freePad(): { pad: PadData } | null {
@@ -549,6 +597,7 @@ export class SimulationEngine {
     const clock = new LocalClock(() => this.time);
     this.clocks.set(id, clock);
     this.roster.push(id);
+    this.election?.add(id, this.time);
     if (this.p2p) {
       const node = new P2PNode({
         id,
@@ -606,6 +655,7 @@ export class SimulationEngine {
     this.clocks.delete(a.id);
     this.droneNodes.delete(a.id);
     this.replicaBoards.delete(a.id);
+    this.election?.remove(a.id);
     for (const k of [...this.conflicts.keys()]) if (k.split('|').includes(a.id)) this.conflicts.delete(k);
     this.fleetVersion++;
     this.emit();
@@ -809,9 +859,9 @@ export class SimulationEngine {
           return false;
         }
         // only the central_hub_loss baseline depends on the hub; PACT has no central service, central_full is the ideal
-        const affected = this.system === 'central_hub_loss' && !!this.hub;
+        const affected = dependsOnHub(this.system) && !!this.hub;
         if (affected) this.hub!.kill(now);
-        this.note('fault', `Fault: ${name} killed${affected ? ' — no new dispatches' : ` (no effect on ${this.system})`}`, null, 'fault', { type: 'kill_service', name, affected, t: now });
+        this.note('fault', `Fault: ${name} killed${affected ? (this.election ? ' — drones elect a leader' : ' — no new dispatches') : ` (no effect on ${this.system})`}`, null, 'fault', { type: 'kill_service', name, affected, t: now });
         return true;
       },
       partition: (def: Extract<FaultDef, { type: 'partition' }>, now: number) => {
@@ -877,10 +927,16 @@ export class SimulationEngine {
       }
     }
     if (this.hub?.due(this.time)) this.planCentral();
+    if (this.election && this.hub?.alive) this.election.hubAlive(this.time);
     this.net.deliver();
     // depots: P2P nodes under pact (intake, arbitration, re-opens, failure declaration); otherwise they only listen
     for (const d of this.world.depots) {
       const envs = this.net.take(d.id);
+      if (this.election) {
+        // leader_elect: depots only forward routed Raft RPCs (Decision 26)
+        for (const e of envs) this.election.onEnvelope(d.id, e, this.time);
+        continue;
+      }
       const node = this.depotNodes.get(d.id);
       if (!node) continue;
       for (const e of envs) {
@@ -900,6 +956,9 @@ export class SimulationEngine {
         // the drone's own plan to its pickup (planned-silence forecast, Decision 22)
         const route = a.controller.phase === 'to_pickup' ? a.controller.route.slice(a.controller.routeIndex).map((w) => w.pos) : undefined;
         node.preStep({ pos: b.pos, battery: b.battery, enduranceS: enduranceBoundS(this.energy, b.battery), charging: a.controller.phase === 'charging', shard: shardOf(this.world.shards, b.pos.x, b.pos.z), route });
+      } else if (this.election) {
+        for (const e of this.net.take(a.id)) this.election.onEnvelope(a.id, e, this.time);
+        this.election.stepNode(a.id, this.time);
       }
       const cmd = a.controller.update({
         time: this.time,
@@ -915,7 +974,7 @@ export class SimulationEngine {
         socReserve: this.scenario.policy.soc_reserve,
         pads: this.pads,
         sensed: this.sense(a),
-        hub: this.hub ?? undefined,
+        hub: this.dispatchView ?? undefined,
       });
       for (const m of cmd.outbox) this.net.send({ type: m.type, src: a.id, dst: '*', t_send: this.clocks.get(a.id)!.nowLocal(), payload: m });
       node?.step();
@@ -1314,4 +1373,13 @@ export class SimulationEngine {
       closedZones: this.obstacles.allNoFly.filter((z) => z.active && (z.source === 'fault' || z.closedFrom !== undefined)).map((z) => z.id),
     };
   }
+}
+
+/**
+ * Global `TaskBoard` fencing. Under a P2P system the board is a read-only ledger view (only `applyLedger` writes it,
+ * agents never read it), so it stays fenced for every P2P system: `pact_nofence` differs from `pact` only at the depot
+ * (Decision 25), not in the ledger. Unfenced only for `cbba_plain`, whose drones act on the board itself.
+ */
+function boardFenced(system: SystemId): boolean {
+  return isP2P(system) || isFenced(system);
 }

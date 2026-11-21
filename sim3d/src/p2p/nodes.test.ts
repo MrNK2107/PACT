@@ -447,6 +447,91 @@ describe('ReplicaBoard: asynchronous pickup (TC-08)', () => {
   });
 });
 
+describe('unfenced ablation pact_nofence (Decision 25): DepotNode and carriers', () => {
+  /** D1 holds T1 COMMITTED at epoch 3 by A01; A01's grant is asked directly; then A09 asks with a stale epoch 2. */
+  function secondRequester(fence: boolean): { d1: DepotNode; second: string } {
+    const h = new Harness('QUORUM', { fence });
+    const d1 = h.depot('D1');
+    h.drone('A01');
+    h.drone('A09');
+    d1.intake(task('T1'));
+    h.run(1);
+    const committed = mkTaskRecord('T1', { origin_depot: 'D1', shard: 'S1', state: 'COMMITTED', epoch: 3, owner: 'A01', bid: -1 });
+    d1.onEnvelope({ v: 1, seq: 1, type: 'PICKUP_REQ', src: 'A01', dst: 'D1', t_send: h.now, payload: { task: committed, epoch: 3 } });
+    expect(d1.grantOf('T1')).toEqual({ owner: 'A01', epoch: 3 });
+    expect(d1.replica.getTask('T1')).toMatchObject({ state: 'PICKED_UP', owner: 'A01' });
+    const stale = mkTaskRecord('T1', { origin_depot: 'D1', shard: 'S1', state: 'COMMITTED', epoch: 2, owner: 'A09', bid: -1 });
+    d1.onEnvelope({ v: 1, seq: 1, type: 'PICKUP_REQ', src: 'A09', dst: 'D1', t_send: h.now, payload: { task: stale, epoch: 2 } });
+    const ev = h.events.filter((e) => e.agent === 'A09' && (e.type === 'board_pickup_grant' || e.type === 'board_task_taken'));
+    expect(ev).toHaveLength(1);
+    return { d1, second: ev[0].type };
+  }
+
+  it('fence on (pact): a second, lower-epoch requester is refused; fence off: it is handed the parcel too', () => {
+    const on = secondRequester(true);
+    expect(on.second).toBe('board_task_taken');
+    expect(on.d1.counters).toMatchObject({ grants: 1, refusals: 1 });
+    const off = secondRequester(false);
+    expect(off.second).toBe('board_pickup_grant');
+    expect(off.d1.counters).toMatchObject({ grants: 2, refusals: 0 });
+    expect(off.d1.replica.getTask('T1')).toMatchObject({ state: 'PICKED_UP', owner: 'A01' }); // record keeps the first grantee
+    expect(off.d1.grantOf('T1')).toEqual({ owner: 'A01', epoch: 3 });
+  });
+
+  it('defaultP2PConfig keeps the fence on unless asked', () => {
+    expect(defaultP2PConfig().fence).toBe(true);
+    expect(defaultP2PConfig({ fence: false }).fence).toBe(false);
+  });
+
+  /** The concurrent-claim race of the fenced test above, with the fence on or off. */
+  function race(fence: boolean) {
+    const h = new Harness('QUORUM', { fence });
+    const d1 = h.depot('D1');
+    const b = h.drone('A02');
+    const c = h.drone('A03');
+    h.drone('A04');
+    d1.intake(task('T1'));
+    h.run(3);
+    const t0 = h.now;
+    h.drop = (env, to) => to === 'A03' && env.type === 'GOSSIP_DELTA' && h.now < t0 + 5;
+    expect(b.board.claim('T1', 'A02', -1, h.now)).toBe(true);
+    expect(c.board.claim('T1', 'A03', -1, h.now)).toBe(true);
+    h.run(1);
+    const pick = (x: { board: ReplicaBoard }, id: string) => {
+      let v = x.board.pickup('T1', id, 1, h.now);
+      for (let i = 0; i < 40 && v === 'PENDING'; i++) {
+        h.tick();
+        v = x.board.pickup('T1', id, 1, h.now);
+      }
+      return v;
+    };
+    const vb = pick(b, 'A02');
+    const vc = pick(c, 'A03');
+    return { h, d1, b, c, vb, vc };
+  }
+
+  it('fence off: the loser of a concurrent claim is handed the parcel, keeps holding it, and its delivery is recorded', () => {
+    const { h, d1, b, c, vb, vc } = race(false);
+    expect([vb, vc]).toEqual(['PICKUP_GRANT', 'PICKUP_GRANT']);
+    expect(d1.counters).toMatchObject({ grants: 2, refusals: 0 });
+    h.run(2);
+    // A03's replica names A02 (the merge winner), yet A03 physically holds the parcel and keeps it
+    expect(c.node.replica.getTask('T1')!.owner).toBe('A02');
+    expect(c.board.holds('T1', 'A03')).toBe(true);
+    c.board.complete('T1', 'A03', h.now);
+    b.board.complete('T1', 'A02', h.now);
+    expect(h.ev('board_delivered').map((e) => e.agent).sort()).toEqual(['A02', 'A03']);
+    h.run(2);
+    expect(d1.replica.getTask('T1')!.state).toBe('DELIVERED');
+  });
+
+  it('fence on: the same race is refused at the depot (unchanged pact behaviour)', () => {
+    const { d1, vb, vc } = race(true);
+    expect([vb, vc]).toEqual(['PICKUP_GRANT', 'TASK_TAKEN']);
+    expect(d1.counters).toMatchObject({ grants: 1, refusals: 1 });
+  });
+});
+
 describe('DepotNode (TC-08)', () => {
   it('intake writes epoch 0 / UNASSIGNED and gossips it; priority 1 is pushed at once', () => {
     const h = new Harness();

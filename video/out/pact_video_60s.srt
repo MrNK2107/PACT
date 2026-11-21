@@ -7,32 +7,32 @@ This is PACT.
 It's a drone delivery fleet that keeps working, even when the central brain goes dark.
 
 3
-00:00:11,000 --> 00:00:15,771
+00:00:11,000 --> 00:00:15,274
 So here's the same city, the same seed and the same orders, run twice.
 
 4
-00:00:15,771 --> 00:00:18,974
+00:00:15,274 --> 00:00:18,144
 On the left, a central hub hands out every job.
 
 5
-00:00:18,974 --> 00:00:21,291
+00:00:18,144 --> 00:00:20,220
 Three minutes in, we kill the hub.
 
 6
-00:00:21,291 --> 00:00:24,289
+00:00:20,220 --> 00:00:22,907
 The central fleet stops picking up new work.
 
 7
-00:00:24,289 --> 00:00:28,855
+00:00:22,907 --> 00:00:26,998
 PACT doesn't have anything central to lose, so it just keeps going:
 
 8
-00:00:28,855 --> 00:00:33,013
-eighty-six percent on time, the same as with no fault at all.
+00:00:26,998 --> 00:00:30,783
+seventy-two percent on time, the same as with no fault at all.
 
 9
 00:00:39,967 --> 00:00:46,190
-And when the radio splits the fleet, across two hundred and forty runs, PACT made zero double deliveries.
+And when the radio splits the fleet, across a hundred and eighty runs, PACT made zero double deliveries.
 
 10
 00:00:54,567 --> 00:00:59,390

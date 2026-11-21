@@ -12,6 +12,8 @@ const SYSTEM_LABELS: Record<SystemId, string> = {
   central_hub_loss: 'Central, hub can fail',
   greedy_nearest: 'Greedy nearest',
   cbba_plain: 'Plain CBBA (unfenced)',
+  pact_nofence: 'PACT, no depot fence (ablation)',
+  leader_elect: 'Hub + leader election (competitor)',
 };
 
 function navigate(params: Record<string, string>) {

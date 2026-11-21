@@ -105,7 +105,7 @@ export const DEMO_SCENES: DemoScene[] = [
       c.speed(8);
       c.caption({ tag: 'Partition policy', title: 'Each side keeps working, safely', sub: 'STRICT: a cut-off side only claims work it holds a shard lease for. The depot hands a parcel only to the newest epoch.' });
       await c.until(300);
-      c.caption({ tag: 'Result 2', title: 'Zero double deliveries', sub: '240-run sweep with 5-minute splits: PACT 0 duplicates; a plain auction up to 17.8 per run.' });
+      c.caption({ tag: 'Result 2', title: 'Zero double deliveries', sub: '180 PACT runs with 5-minute splits: 0 duplicates; a plain auction up to 17.8 per run.' });
       await c.until(425);
       c.speed(2);
       c.caption({ tag: 't = 420 s', title: 'Link restored: the copies merge and agree', sub: 'No reconciliation step and no duplicates to undo.' });

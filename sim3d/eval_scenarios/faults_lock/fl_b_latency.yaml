@@ -1,0 +1,16 @@
+# Decision 27 fault-injection variant of at03_split_brain_strict (NOT in the scenario registry: coastal_testbed already
+# holds its 6 shipped scenarios). Run by scripts/faults_lock.ts, pact vs pact_nofence. (b) per-message latency U[0.2, 25] s: the tail exceeds the 20 s lease, so PICKUP_REQ, grants and renewals arrive late and out of order.
+name: fl_b_latency
+map: coastal_testbed
+tier: standard
+tags: [ablation, faults_lock, partition]
+description: "Faults-lock (b): at03 with network latency U[200, 25000] ms on every radio message (heartbeats at the 200 ms floor)."
+seed: 20240611
+duration_s: 900
+fleet: { n_drones: 6, capacity_kg: 2.0, speed_mps: 15, battery_wh: 120 }
+world: { size_m: [2000, 2000], depots: 3, pads_per_depot: 2, no_fly: [auto], wind: { mean_mps: 3 } }
+workload: { arrival_rate_per_min: 6, priority_mix: [0.1, 0.3, 0.6] }
+network: { loss: 0.0, latency_ms: [200, 25000], range_m: 1500 }
+policy: { partition: STRICT }
+faults:
+  - { t: 120, type: partition, groups: [[D1, A01, A04], [D2, D3, A02, A03, A05, A06]], until: 420 }

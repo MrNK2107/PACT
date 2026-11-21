@@ -2,7 +2,8 @@ import type { PartitionPolicyName } from '../p2p/contracts';
 import { scenarioWith } from '../scenario/load';
 import type { Scenario } from '../scenario/types';
 import { isFenced, type SystemId } from '../sim/systems';
-import { bootstrapMean, runOne, type BenchRow, type Estimate } from './bench';
+import type { SimulationEngine } from '../sim/SimulationEngine';
+import { bootstrapMean, runOneWith, type BenchRow, type Estimate } from './bench';
 
 /**
  * AT-12 policy sweep (docs/04 PRD AT-12: "run 3 policies x 30 seeds; report Pareto data without crashes").
@@ -37,12 +38,29 @@ export const UNFENCED = 'unfenced';
  * on dm_canyon_shadow: the south depots D1 / D4 and their four drones against the north depots D2 / D3 and theirs,
  * for 5 min before the scenario's own radio blackout (600-900 s).
  */
+const CANYON_SPLIT: Scenario['faults'][number] = { t: 300, type: 'partition', groups: [['D1', 'D4', 'A01', 'A04', 'A05', 'A08'], ['D2', 'D3', 'A02', 'A03', 'A06', 'A07']], until: 600 };
+/** Hub kill used by the `_hubless` variants (Decision 26): before either split starts, so `leader_elect` runs on its election. */
+const HUB_KILL: Scenario['faults'][number] = { t: 60, type: 'kill_service', name: 'central_hub' };
+
 export const SWEEP_VARIANTS: Record<string, { base: string; over: (s: Scenario) => Partial<Scenario> }> = {
   dm_canyon_partition: {
     base: 'dm_canyon_shadow',
     over: (s) => ({
       description: `${s.description} Sweep variant: partition {D1, D4, A01, A04, A05, A08} | {D2, D3, A02, A03, A06, A07} from 300 s to 600 s.`,
-      faults: [{ t: 300, type: 'partition', groups: [['D1', 'D4', 'A01', 'A04', 'A05', 'A08'], ['D2', 'D3', 'A02', 'A03', 'A06', 'A07']], until: 600 }, ...s.faults],
+      faults: [CANYON_SPLIT, ...s.faults],
+    }),
+  },
+  // Decision 26: the two sweep scenarios with the central hub killed at 60 s (a no-op for pact, whose rows are
+  // therefore identical to the plain variants; `leader_elect` must elect its dispatcher over the radio)
+  at03_split_brain_strict_hubless: {
+    base: 'at03_split_brain_strict',
+    over: (s) => ({ description: `${s.description} Hubless variant: kill_service(central_hub) at 60 s.`, faults: [HUB_KILL, ...s.faults] }),
+  },
+  dm_canyon_partition_hubless: {
+    base: 'dm_canyon_shadow',
+    over: (s) => ({
+      description: `${s.description} Sweep variant: partition {D1, D4, A01, A04, A05, A08} | {D2, D3, A02, A03, A06, A07} from 300 s to 600 s; kill_service(central_hub) at 60 s.`,
+      faults: [HUB_KILL, CANYON_SPLIT, ...s.faults],
     }),
   },
 };
@@ -72,6 +90,8 @@ export interface SweepOptions {
   seeds: number;
   windowS: number;
   onRun?: (row: SweepRow, i: number, total: number) => void;
+  /** Experiment-specific measures on the finished engine (event log, election state), before it is dropped. */
+  onEngine?: (row: SweepRow, eng: SimulationEngine) => void;
   /** A run that threw: recorded, and the sweep carries on (AT-12 then fails). */
   onError?: (crash: SweepCrash) => void;
 }
@@ -96,7 +116,9 @@ export function runSweep(o: SweepOptions): SweepRow[] {
   const one = (s: Scenario, sys: SystemId, policy: string, seed: number) => {
     let row: SweepRow;
     try {
-      row = { ...runOne(s, sys, seed, o.windowS), policy };
+      const r = runOneWith(s, sys, seed, o.windowS);
+      row = { ...r.row, policy };
+      o.onEngine?.(row, r.eng);
     } catch (e) {
       o.onError?.({ scenario: s.name, system: sys, policy, seed, error: e instanceof Error ? e.message : String(e) });
       return;
@@ -127,6 +149,8 @@ export interface SweepCell {
   zombies: Estimate | null;
   /** Wasted sorties: pickups the depot refused (`task_taken`) per run. */
   refusals: Estimate | null;
+  /** Radio messages per drone per minute. */
+  msgs: Estimate | null;
   batteryDepleted: number;
   /** Not dominated within its scenario (higher on-time rate, fewer violations). */
   pareto: boolean;
@@ -150,6 +174,7 @@ export function sweepCells(rows: readonly SweepRow[]): SweepCell[] {
       duplicates: bootstrapMean(rs.map((r) => r.duplicateDeliveries)),
       zombies: bootstrapMean(rs.map((r) => r.zombiePickups)),
       refusals: bootstrapMean(rs.map((r) => r.depotRefusals)),
+      msgs: bootstrapMean(rs.map((r) => r.msgsPerDroneMin ?? 0)),
       batteryDepleted: rs.reduce((a, r) => a + r.batteryDepleted, 0),
       pareto: false,
     };
@@ -193,18 +218,21 @@ export function sweepMarkdown(rows: readonly SweepRow[], o: { seeds: number; win
   const at12 = at12Check(rows, o.expected);
   const L: string[] = [];
   L.push('# PACT AT-12 policy sweep', '');
-  L.push(`${rows.length} runs: scenario x (policy x \`pact\` + \`cbba_plain\` reference) x ${o.seeds} seed(s), ${o.windowS} s of simulated time each. Values are means with a 95 % bootstrap CI. Simulation only.`, '');
-  L.push('The policy axis is the partition policy (`policy.partition`) under `pact`. `cbba_plain` has no fencing and no partition policy; it runs once per scenario as the unfenced reference (policy `unfenced`).', '');
+  const polSys = [...new Set(rows.filter((r) => r.policy !== UNFENCED).map((r) => r.system))];
+  const refSys = [...new Set(rows.filter((r) => r.policy === UNFENCED).map((r) => r.system))];
+  const tick = (xs: string[]) => xs.map((x) => `\`${x}\``).join(' + ') || 'none';
+  L.push(`${rows.length} runs: scenario x (policy x ${tick(polSys)}${refSys.length ? ` + ${tick(refSys)} reference` : ''}) x ${o.seeds} seed(s), ${o.windowS} s of simulated time each. Values are means with a 95 % bootstrap CI. Simulation only.`, '');
+  L.push('The policy axis is the partition policy (`policy.partition`). `cbba_plain` has no fencing and no partition policy; it runs once per scenario as the unfenced reference (policy `unfenced`, scenario defaults). `pact_nofence` (Decision 25) is `pact` with only the depot epoch fence removed; it honours the partition policy. Only fenced systems (`pact`, `pact_fixed_lease`, ...) are gated by AT-12.', '');
   L.push('**Violations** = duplicate deliveries + zombie pickups per run. **Refusals** = pickups the depot refused (`task_taken`, a wasted sortie) per run. **Pareto** = not dominated within the scenario on (on-time rate up, violations down).', '');
   for (const p of o.policies) L.push(`- \`${p.id}\`: ${p.label}`);
   L.push('');
   for (const scn of [...new Set(cells.map((c) => c.scenario))]) {
     L.push(`## ${scn}`, '');
     if (o.descriptions?.[scn]) L.push(o.descriptions[scn], '');
-    L.push('| System | Policy | Runs | On-time rate % | Delivered | Duplicates / run | Zombie pickups / run | Refusals / run | Battery depleted | Pareto |');
-    L.push('|---|---|---|---|---|---|---|---|---|---|');
+    L.push('| System | Policy | Runs | On-time rate % | Delivered | Duplicates / run | Zombie pickups / run | Refusals / run | Msgs / drone / min | Battery depleted | Pareto |');
+    L.push('|---|---|---|---|---|---|---|---|---|---|---|');
     for (const c of cells.filter((x) => x.scenario === scn)) {
-      L.push(`| \`${c.system}\` | \`${c.policy}\` | ${c.runs} | ${f(c.onTimeRate)} | ${f(c.delivered)} | ${f(c.duplicates, 2)} | ${f(c.zombies, 2)} | ${f(c.refusals, 2)} | ${c.batteryDepleted} | ${c.pareto ? 'yes' : ''} |`);
+      L.push(`| \`${c.system}\` | \`${c.policy}\` | ${c.runs} | ${f(c.onTimeRate)} | ${f(c.delivered)} | ${f(c.duplicates, 2)} | ${f(c.zombies, 2)} | ${f(c.refusals, 2)} | ${f(c.msgs)} | ${c.batteryDepleted} | ${c.pareto ? 'yes' : ''} |`);
     }
     L.push('');
   }

@@ -230,6 +230,28 @@ export function depotPickup(req: PickupRequest): PickupDecision {
   return { kind: 'PICKUP_GRANT', record: { ...merged, state: 'PICKED_UP' }, regrant: false };
 }
 
+/**
+ * Evaluation-only ablation (`pact_nofence`, Decision 25): `depotPickup` with the epoch fence removed. The depot hands
+ * the parcel to any requester while the task is not terminal: no epoch comparison, no owner check, no "already handed
+ * out" refusal. Only structural refusals remain (unknown task, wrong depot, DELIVERED / ABORTED). `granted` lists the
+ * drones this depot already handed the task to (a repeated request of one of them is a regrant, not a new parcel).
+ * The returned record is the depot's new replica record: PICKED_UP by the requester when the merged record is still
+ * before pickup, otherwise the merged record unchanged (a second hand-over is invisible in the record: the parcel the
+ * second drone carries is the duplicate). Never used by the real protocol.
+ */
+export function depotPickupUnfenced(req: Omit<PickupRequest, 'granted'> & { granted: ReadonlySet<NodeId> }): PickupDecision {
+  const { depotRecord, requester } = req;
+  const carried = req.carried && (!depotRecord || req.carried.task_id === depotRecord.task_id) ? req.carried : undefined;
+  const merged = depotRecord && carried ? mergeTaskRecords(depotRecord, carried) : (depotRecord ?? carried);
+  if (!merged) return { kind: 'TASK_TAKEN', reason: 'unknown_task', detail: 'no record', record: null };
+  if (req.depot !== undefined && merged.origin_depot !== req.depot) {
+    return { kind: 'TASK_TAKEN', reason: 'wrong_depot', detail: `origin ${merged.origin_depot}`, record: depotRecord ?? null };
+  }
+  if (isTerminalRecord(merged)) return { kind: 'TASK_TAKEN', reason: 'terminal', detail: `state ${merged.state}`, record: merged };
+  const record: TaskRecord = STATE_RANK[merged.state] >= STATE_RANK.PICKED_UP ? merged : { ...merged, state: 'PICKED_UP', owner: requester };
+  return { kind: 'PICKUP_GRANT', record, regrant: req.granted.has(requester) };
+}
+
 // ---- owner-side lease bookkeeping -----------------------------------------------------------------------------
 
 interface HeldWrite {

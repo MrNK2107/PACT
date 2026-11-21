@@ -220,7 +220,11 @@ function networkFault(path: string, f: Record<string, unknown>, where: string): 
   if (f.type === 'link_loss') {
     if (f.loss !== undefined) num(path, f.loss, `${where}.loss`, 0, 1);
     if (f.dir !== undefined && !['both', 'tx', 'rx'].includes(f.dir as string)) fail(path, `${where}.dir must be both | tx | rx`);
-  } else num(path, f.ppm, `${where}.ppm`, -100000, 100000);
+  } else {
+    // down to -990000 ppm (the clock at 1 % of real rate): a stalled node whose lease timer barely advances
+    // (Decision 27 fault-injection runs); still > -1e6, so the local clock never stops or reverses
+    num(path, f.ppm, `${where}.ppm`, -990000, 100000);
+  }
 }
 
 /** Validates the shape and numbers of a radio zone spec (file coordinates). `fault` allows a bare id reference. */

@@ -77,6 +77,12 @@ export interface P2PConfig {
   expect?: LinkExpectation;
   /** Radio-shadow-aware ownership (Decision 22): learned radio map, planned-silence leases, connectivity bid term. */
   radioMap: RadioMapParams;
+  /**
+   * Depot epoch fence at pickup (REQ-OWN-003). Always true for the real protocol. False only for the evaluation
+   * ablation `pact_nofence` (Decision 25): the origin depot hands the parcel to any requester while the task is not
+   * terminal, never re-fences a grant, and a drone handed a parcel delivers it whatever its replica says.
+   */
+  fence: boolean;
 }
 
 /**
@@ -87,7 +93,7 @@ export interface P2PConfig {
  * - failure detector: acceptable pause 0.5 s (TC-09 measured 136 false SUSPECT / peer-hour at 40 % loss with the
  *   pure phi 5 / 9, about 2 with 0.5 s), probes at most every 5 s per target.
  */
-export function defaultP2PConfig(over: { leaseTtlS?: number; tCommitS?: number; policy?: PartitionPolicyName; gossipPeriodS?: number; radioMap?: Partial<RadioMapParams> } = {}): P2PConfig {
+export function defaultP2PConfig(over: { leaseTtlS?: number; tCommitS?: number; policy?: PartitionPolicyName; gossipPeriodS?: number; radioMap?: Partial<RadioMapParams>; fence?: boolean } = {}): P2PConfig {
   const base = over.gossipPeriodS ?? 1;
   return {
     lease: { ...DEFAULT_LEASE_PARAMS, leaseTtlS: over.leaseTtlS ?? DEFAULT_LEASE_PARAMS.leaseTtlS, tCommitS: over.tCommitS ?? DEFAULT_LEASE_PARAMS.tCommitS },
@@ -99,6 +105,7 @@ export function defaultP2PConfig(over: { leaseTtlS?: number; tCommitS?: number; 
     shardLease: { ...DEFAULT_SHARD_LEASE_PARAMS },
     pickupRetryS: P2P_DEFAULTS.pickupRetryS,
     radioMap: { ...P2P_DEFAULTS.radioMap, ...over.radioMap },
+    fence: over.fence ?? true,
   };
 }
 

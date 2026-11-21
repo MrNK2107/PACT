@@ -1,0 +1,61 @@
+# Decision 27 fault-injection variant of at03_split_brain_strict (NOT in the scenario registry: coastal_testbed already
+# holds its 6 shipped scenarios). Run by scripts/faults_lock.ts, pact vs pact_nofence. (a) clock skew at the validator limit: depot clocks 10 % fast all run, and each drone in turn runs 10 % slow while isolated for 40 s (20 % relative skew, 10x the 2 % + 2 s margin).
+name: fl_a_clock_skew
+map: coastal_testbed
+tier: standard
+tags: [ablation, faults_lock, partition]
+description: "Faults-lock (a): at03 + depots D1-D3 +100000 ppm from 0 s; every 60 s from 60 s one drone (round robin A01..A06) is isolated (link_loss both) for 40 s with its clock at -100000 ppm, then back to 0."
+seed: 20240611
+duration_s: 900
+fleet: { n_drones: 6, capacity_kg: 2.0, speed_mps: 15, battery_wh: 120 }
+world: { size_m: [2000, 2000], depots: 3, pads_per_depot: 2, no_fly: [auto], wind: { mean_mps: 3 } }
+workload: { arrival_rate_per_min: 6, priority_mix: [0.1, 0.3, 0.6] }
+network: { loss: 0.0, latency_ms: [50, 800], range_m: 1500 }
+policy: { partition: STRICT }
+faults:
+  - { t: 120, type: partition, groups: [[D1, A01, A04], [D2, D3, A02, A03, A05, A06]], until: 420 }
+  - { t: 0, type: clock_drift, id: D1, ppm: 100000 }
+  - { t: 0, type: clock_drift, id: D2, ppm: 100000 }
+  - { t: 0, type: clock_drift, id: D3, ppm: 100000 }
+  - { t: 60, type: clock_drift, id: A01, ppm: -100000 }
+  - { t: 60, type: link_loss, id: A01, loss: 1, dir: both, until: 100 }
+  - { t: 100, type: clock_drift, id: A01, ppm: 0 }
+  - { t: 120, type: clock_drift, id: A02, ppm: -100000 }
+  - { t: 120, type: link_loss, id: A02, loss: 1, dir: both, until: 160 }
+  - { t: 160, type: clock_drift, id: A02, ppm: 0 }
+  - { t: 180, type: clock_drift, id: A03, ppm: -100000 }
+  - { t: 180, type: link_loss, id: A03, loss: 1, dir: both, until: 220 }
+  - { t: 220, type: clock_drift, id: A03, ppm: 0 }
+  - { t: 240, type: clock_drift, id: A04, ppm: -100000 }
+  - { t: 240, type: link_loss, id: A04, loss: 1, dir: both, until: 280 }
+  - { t: 280, type: clock_drift, id: A04, ppm: 0 }
+  - { t: 300, type: clock_drift, id: A05, ppm: -100000 }
+  - { t: 300, type: link_loss, id: A05, loss: 1, dir: both, until: 340 }
+  - { t: 340, type: clock_drift, id: A05, ppm: 0 }
+  - { t: 360, type: clock_drift, id: A06, ppm: -100000 }
+  - { t: 360, type: link_loss, id: A06, loss: 1, dir: both, until: 400 }
+  - { t: 400, type: clock_drift, id: A06, ppm: 0 }
+  - { t: 420, type: clock_drift, id: A01, ppm: -100000 }
+  - { t: 420, type: link_loss, id: A01, loss: 1, dir: both, until: 460 }
+  - { t: 460, type: clock_drift, id: A01, ppm: 0 }
+  - { t: 480, type: clock_drift, id: A02, ppm: -100000 }
+  - { t: 480, type: link_loss, id: A02, loss: 1, dir: both, until: 520 }
+  - { t: 520, type: clock_drift, id: A02, ppm: 0 }
+  - { t: 540, type: clock_drift, id: A03, ppm: -100000 }
+  - { t: 540, type: link_loss, id: A03, loss: 1, dir: both, until: 580 }
+  - { t: 580, type: clock_drift, id: A03, ppm: 0 }
+  - { t: 600, type: clock_drift, id: A04, ppm: -100000 }
+  - { t: 600, type: link_loss, id: A04, loss: 1, dir: both, until: 640 }
+  - { t: 640, type: clock_drift, id: A04, ppm: 0 }
+  - { t: 660, type: clock_drift, id: A05, ppm: -100000 }
+  - { t: 660, type: link_loss, id: A05, loss: 1, dir: both, until: 700 }
+  - { t: 700, type: clock_drift, id: A05, ppm: 0 }
+  - { t: 720, type: clock_drift, id: A06, ppm: -100000 }
+  - { t: 720, type: link_loss, id: A06, loss: 1, dir: both, until: 760 }
+  - { t: 760, type: clock_drift, id: A06, ppm: 0 }
+  - { t: 780, type: clock_drift, id: A01, ppm: -100000 }
+  - { t: 780, type: link_loss, id: A01, loss: 1, dir: both, until: 820 }
+  - { t: 820, type: clock_drift, id: A01, ppm: 0 }
+  - { t: 840, type: clock_drift, id: A02, ppm: -100000 }
+  - { t: 840, type: link_loss, id: A02, loss: 1, dir: both, until: 880 }
+  - { t: 880, type: clock_drift, id: A02, ppm: 0 }

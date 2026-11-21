@@ -13,6 +13,7 @@ import {
   deliveredRecord,
   depotAcceptHandBack,
   depotPickup,
+  depotPickupUnfenced,
   depotShardLeaseDecision,
   depotShardLeaseLive,
   handBackShardLease,
@@ -807,5 +808,40 @@ describe('post-merge duplicate resolution (03 3.5g, REQ-OWN-006)', () => {
 
   it('nothing held: keep', () => {
     expect(resolveAfterMerge(rec(), rec({ epoch: 2 }), 'A02')).toEqual({ action: 'keep', reassert: null });
+  });
+});
+
+// ---- unfenced ablation (pact_nofence, Decision 25) -------------------------------------------------------------
+
+describe('depotPickupUnfenced (evaluation-only ablation, Decision 25)', () => {
+  const claimed = rec({ state: 'COMMITTED', epoch: 3, owner: 'A01', bid: -1 });
+
+  it('grants a second, lower-epoch requester after a grant, where the fenced arbitration refuses it', () => {
+    const picked = { ...claimed, state: 'PICKED_UP' as const };
+    const stale = rec({ state: 'COMMITTED', epoch: 2, owner: 'A02' });
+    const fenced = depotPickup({ depot: 'D1', depotRecord: picked, carried: stale, requester: 'A02', epoch: 2, granted: { owner: 'A01', epoch: 3 } });
+    expect(fenced).toMatchObject({ kind: 'TASK_TAKEN', reason: 'already_picked_up' });
+    const open = depotPickupUnfenced({ depot: 'D1', depotRecord: picked, carried: stale, requester: 'A02', epoch: 2, granted: new Set(['A01']) });
+    expect(open).toMatchObject({ kind: 'PICKUP_GRANT', regrant: false });
+    expect(open.record).toEqual(picked); // the record keeps the first grantee; the second parcel is the duplicate
+  });
+
+  it('grants non-owners and stale epochs before pickup, writing PICKED_UP to the requester', () => {
+    for (const [who, epoch] of [['A02', 3], ['A02', 1], ['A01', 3]] as const) {
+      const d = depotPickupUnfenced({ depot: 'D1', depotRecord: claimed, requester: who, epoch, granted: new Set() });
+      expect(d.kind).toBe('PICKUP_GRANT');
+      expect(d.record).toMatchObject({ state: 'PICKED_UP', owner: who, epoch: 3 });
+      expect(compareTaskRecords(d.record!, claimed)).toBeGreaterThan(0);
+    }
+    expect(depotPickupUnfenced({ depotRecord: reopenRecord(claimed)!, requester: 'A01', epoch: 3, granted: new Set() }).kind).toBe('PICKUP_GRANT');
+  });
+
+  it('keeps the structural refusals (terminal, wrong depot, unknown) and flags regrants', () => {
+    const g = new Set<NodeId>();
+    expect(depotPickupUnfenced({ depotRecord: { ...claimed, state: 'DELIVERED' }, requester: 'A02', epoch: 3, granted: g })).toMatchObject({ kind: 'TASK_TAKEN', reason: 'terminal' });
+    expect(depotPickupUnfenced({ depotRecord: { ...claimed, state: 'ABORTED' }, requester: 'A02', epoch: 3, granted: g })).toMatchObject({ kind: 'TASK_TAKEN', reason: 'terminal' });
+    expect(depotPickupUnfenced({ depot: 'D2', depotRecord: claimed, requester: 'A01', epoch: 3, granted: g })).toMatchObject({ kind: 'TASK_TAKEN', reason: 'wrong_depot' });
+    expect(depotPickupUnfenced({ depotRecord: undefined, requester: 'A01', epoch: 3, granted: g })).toMatchObject({ kind: 'TASK_TAKEN', reason: 'unknown_task' });
+    expect(depotPickupUnfenced({ depotRecord: claimed, requester: 'A01', epoch: 3, granted: new Set(['A01']) })).toMatchObject({ kind: 'PICKUP_GRANT', regrant: true });
   });
 });

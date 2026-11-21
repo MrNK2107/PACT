@@ -38,7 +38,7 @@ describe('cbba_plain system', () => {
     expect(SYSTEM_IDS).toContain('cbba_plain');
     expect(allocationOf('cbba_plain')).toBe('cbba');
     expect(isFenced('cbba_plain')).toBe(false);
-    for (const s of SYSTEM_IDS.filter((x) => x !== 'cbba_plain')) expect(isFenced(s)).toBe(true);
+    for (const s of SYSTEM_IDS.filter((x) => x !== 'cbba_plain' && x !== 'pact_nofence')) expect(isFenced(s)).toBe(true);
   });
 });
 
