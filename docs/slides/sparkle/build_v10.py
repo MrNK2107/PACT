@@ -197,7 +197,7 @@ def diff(s):
     rows = [("On time, hub dies", [("N", "44.7%"), ("Y", "71.4%"), ("Y", "73.1%"), ("Y", "72.5%")]),
             ("Duplicates, radio split", [("-", "not run"), ("-", "0, shared board*"), ("N", "3.7–17.8"), ("Y", "0 / 180 runs")]),
             ("Cut-off side keeps working", [("-", "no hub"), ("N", "0 claims"), ("Y", ""), ("Y", "STRICT / OPT.")]),
-            ("Delivered / on time, split", [("-", "not run"), ("-", "25.4 / 86%†"), ("-", "28.8 + dups"), ("Y", "28.8–31.4 / 77–81%")]),
+            ("Delivered / on time, split", [("-", "not run"), ("-", "25.4 / 86%"), ("-", "28.8 + dups"), ("Y", "28.8–31.4 / 77–81%")]),
             ("Duplicates, 48 drones", [("-", "stalled"), ("-", "not run"), ("N", "10.4 / run"), ("Y", "0")])]
     costs = [("one server, one outage", RED, RTINT), ("stalls in a split", RED, RTINT), ("correctness", RED, RTINT),
              ("radio traffic", VIOLET, VTINT)]
@@ -236,7 +236,7 @@ def diff(s):
     for j, (g, c, f) in enumerate(costs, start=1):
         _cell(s, tbl, last, j, [[(g, {"bold": True, "size": LBL, "color": c})]], f)
     text(s, L, TOP + rh * (len(rows) + 2) + 4, TW, 34, "*Leader vote claims through one board both sides can reach, so its 0 "
-                                                     "is by construction. †On time more often, but serves only its majority side. PACT: STRICT / OPT. policies.",
+                                                     "is by construction. Leader vote is on time more often, but only its majority side delivers. PACT figures: STRICT and OPT. policies.",
          size=LBL, color=INK, spacing=1.0)
     RX, RW = L + TW + 10, R - (L + TW + 10)
     box(s, RX, TOP, RW, 196, fill=VTINT, radius=8)
@@ -247,11 +247,11 @@ def diff(s):
                                               [("· still 1.3–2.4× less than a leader vote", {})]],
          size=BODY, color=INK, spacing=1.1, after=3)
     y2 = TOP + 204
-    picture(s, "rl_phc.jpg", RX, y2, RW, BOT - y2, focus=(0.5, 0.5), radius=8)
-    label_box(s, RX + 8, y2 + 8, 210, 22, [[("For an operator", {"bold": True})]], INK, LIME, size=LBL, radius=11)
-    label_box(s, RX + 8, BOT - 58, RW - 16, 50, [[("No hub to run: saves ≈ ₹73,400 a year", {"bold": True, "color": DEEP})],
-                                                 [("safety layer untouched, runs beside PX4", {})]], WHITE, INK, size=LBL,
-              radius=6, align="l", inset=8)
+    ph = BOT - y2 - 62
+    picture(s, "rl_phc.jpg", RX, y2, RW, ph, focus=(0.5, 0.55), radius=8)
+    label_box(s, RX, y2 + ph + 6, RW, 56, [[("For an operator: no hub to run", {"bold": True, "color": DEEP})],
+                                          [("saves about ₹73,400 a year; safety layer untouched", {})]], TINT, INK, size=LBL,
+              radius=8, align="l", inset=10)
     sources(s, "github.com/MrNK2107/PACT/results (summary, sweep_leader, sweep_nofence, scale) · hub cost: AWS EC2 t3.medium ×2, Mumbai, "
                "$0.0448/h, ₹93.5/$")
     notes(s, "Read each row as one moment of the night. Leader vote (Raft-style hub election over the radio, ideal routing "
@@ -462,6 +462,29 @@ def technical(s):
              "simulation and SITL only; 2 split runs logged one loss of separation each. 3 Reports: scan for code, video "
              "and the four reports.")
 
+
+def _plain(fn):
+    def run(s):
+        fn(s)
+        def fix(tf):
+            for para in tf.paragraphs:
+                for r in para.runs:
+                    x = r.text
+                    if x.startswith("· "):
+                        x = x[2:]
+                    x = x.replace(" · ", ", ").replace("·", ",").replace("—", "-").replace("–", "-").replace("†", "")
+                    r.text = x
+        for sh in s.shapes:
+            if sh.has_text_frame:
+                fix(sh.text_frame)
+            if sh.has_table:
+                for row in sh.table.rows:
+                    for c in row.cells:
+                        fix(c.text_frame)
+    return run
+
+
+innovation, diff, proto, future, technical = map(_plain, (innovation, diff, proto, future, technical))
 
 SLIDES = [("What is the innovation in your idea?", innovation),
           ("Key Differentiators:", diff),
