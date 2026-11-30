@@ -14,7 +14,7 @@ Progress ticks are saved in your browser only.
 Run it (Python 3, no installs):
 
     cd handbook
-    python serve.py          # opens http://localhost:8765
+    python serve.py          # opens http://127.0.0.1:8765
 
 It must be served over http (opening index.html directly blocks the notes from loading).
 Fonts come from Google Fonts when online; everything else is local.
