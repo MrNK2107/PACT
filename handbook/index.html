@@ -28,11 +28,11 @@ code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.84
 code{background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 pre{background:var(--panel);padding:12px 14px;border-radius:8px;overflow-x:auto;line-height:1.45}
 pre code{background:none;padding:0}
-h1,h2,h3,h4{line-height:1.1;letter-spacing:-.02em;margin:0}
+h1,h2,h3,.h4{line-height:1.1;letter-spacing:-.02em;margin:0}
 h1{font-size:clamp(32px,4.4vw,48px);font-weight:800}
 h2{font-size:clamp(24px,2.8vw,30px);font-weight:800;margin:44px 0 12px}
 h3{font-size:20px;font-weight:700;margin:26px 0 8px}
-h4{font-size:17px;font-weight:700;margin:0 0 4px}
+.h4{font-size:17px;font-weight:700;margin:0 0 4px}
 p{margin:0 0 14px}
 ul,ol{margin:0 0 14px;padding-left:22px}
 li{margin-bottom:6px}
@@ -79,11 +79,11 @@ main{padding:28px max(4vw,16px) 80px;max-width:1080px}
 .card p:last-child,.card ul:last-child{margin-bottom:0}
 .card .where{font-size:13px;color:var(--mute);margin-top:8px;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
 .pinkbox{background:var(--pink);color:var(--pinkInk);border-radius:12px;padding:16px 18px;margin:16px 0}
-.pinkbox h4{color:inherit}
+.pinkbox .h4{color:inherit}
 .pinkbox p:last-child{margin-bottom:0}
 .note{border-left:4px solid var(--green);padding:4px 0 4px 16px;margin:16px 0}
 .say{background:var(--panel);border-radius:12px;padding:18px 20px;margin:16px 0}
-.say h4{margin-bottom:8px}
+.say .h4{margin-bottom:8px}
 .say p{font-size:18px}
 .say p:last-child{margin-bottom:0}
 .scroll{overflow-x:auto;margin:10px 0 16px}
@@ -94,7 +94,7 @@ td.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
 td.good{color:var(--greenInk);font-weight:700}td.bad{color:var(--red);font-weight:700}
 .old{color:var(--red);text-decoration:line-through}
 .tool{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;padding:16px 0;border-top:2px solid var(--line)}
-.tool h4{font-size:19px}
+.tool .h4{font-size:19px}
 .tool .src{font-size:13px;color:var(--mute);margin-top:4px}
 .tool .use{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:15px;margin-top:8px}
 .chain{display:grid;gap:0;margin:16px 0}
@@ -103,7 +103,7 @@ td.good{color:var(--greenInk);font-weight:700}td.bad{color:var(--red);font-weigh
 .st:last-child::before{display:none}
 .st .dot{width:46px;height:46px;border-radius:50%;background:var(--green);color:var(--onGreen);display:grid;place-items:center;font-weight:800;font-size:18px}
 .st .dot.d{background:var(--ink);color:var(--bg)}
-.st h4{margin-top:10px}
+.st .h4{margin-top:10px}
 .st .who{font-size:13px;color:var(--mute);font-weight:700}
 .st p{font-size:16px;margin:4px 0 0}
 .states{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
@@ -114,11 +114,11 @@ td.good{color:var(--greenInk);font-weight:700}td.bad{color:var(--red);font-weigh
 .fig{position:relative;min-height:360px;background:var(--bg)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .steps{background:var(--greenBg);color:var(--onGreen);padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;row-gap:8px;align-items:center}
-.steps .n,.steps h4,.steps p{grid-column:1}
+.steps .n,.steps .h4,.steps p{grid-column:1}
 .steps .dots{grid-column:1}
 .steps .ctl{grid-column:2;grid-row:1/span 4;margin:0}
 @media(max-width:600px){.steps{grid-template-columns:1fr}.steps .ctl{grid-column:1;grid-row:auto}}
-.steps h4{font-size:22px}
+.steps .h4{font-size:22px}
 .steps .n{font-size:14px;font-weight:700;opacity:.85}
 .steps p{font-size:16px;margin:0}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
@@ -210,9 +210,9 @@ details.chk div{padding:0 0 12px}
 
   <h2>How this course is laid out</h2>
   <div class="grid3">
-    <div class="card ink"><h4>Part 1: Get oriented</h4><p>The problem KPIT posed, then the dozen distributed-systems ideas the rest depends on, each explained from zero. About 50 minutes.</p></div>
-    <div class="card ink" style="background:var(--panel)"><h4>Part 2: The deck, slide by slide</h4><p>One chapter per submitted slide: the slide itself, the ideas behind every claim on it, the evidence and its source file, where it lives in code, what to say, and the questions it invites. About 2½ hours.</p></div>
-    <div class="card ink"><h4>Part 3: Defend it</h4><p>Honest limits, numbers to quote and to avoid, the 115-question drill with quiz mode, glossary, how to run it, and four full deep-dive notes.</p></div>
+    <div class="card ink"><h3 class="h4">Part 1: Get oriented</h3><p>The problem KPIT posed, then the dozen distributed-systems ideas the rest depends on, each explained from zero. About 50 minutes.</p></div>
+    <div class="card ink" style="background:var(--panel)"><h3 class="h4">Part 2: The deck, slide by slide</h3><p>One chapter per submitted slide: the slide itself, the ideas behind every claim on it, the evidence and its source file, where it lives in code, what to say, and the questions it invites. About 2½ hours.</p></div>
+    <div class="card ink"><h3 class="h4">Part 3: Defend it</h3><p>Honest limits, numbers to quote and to avoid, the 115-question drill with quiz mode, glossary, how to run it, and four full deep-dive notes.</p></div>
   </div>
   <p class="note">Tick off each chapter with the button at its end; your progress shows in the sidebar (it is saved in this browser only). Every chapter ends with a self-check. If you can't answer it, re-read before moving on.</p>
 
@@ -231,10 +231,10 @@ details.chk div{padding:0 0 12px}
 
   <h2>Four rules whenever you talk about PACT</h2>
   <div class="grid2">
-    <div class="card"><h4>1. Simulation only</h4><p>Never say flight-ready, tested on drones or deployed. Say "simulation and PX4 software-in-the-loop; hardware is next".</p></div>
-    <div class="card"><h4>2. Quote the 30-seed numbers</h4><p>72.5% on time for PACT; central fleet 74.5% → 44.7%. The older 86.3% figure was a lucky 5-seed sample (Decision 23). Chapter 10 lists every stale number.</p></div>
-    <div class="card"><h4>3. The auction is not the novelty</h4><p>Decentralised auctions exist since 2009. Our contribution is <b>ownership when the radio splits</b>. Lead with that.</p></div>
-    <div class="card"><h4>4. Say the limits before they're found</h4><p>A judge trusts a team that volunteers where it loses. Chapter 9 lists them; each slide chapter repeats the ones that slide touches.</p></div>
+    <div class="card"><h3 class="h4">1. Simulation only</h3><p>Never say flight-ready, tested on drones or deployed. Say "simulation and PX4 software-in-the-loop; hardware is next".</p></div>
+    <div class="card"><h3 class="h4">2. Quote the 30-seed numbers</h3><p>72.5% on time for PACT; central fleet 74.5% → 44.7%. The older 86.3% figure was a lucky 5-seed sample (Decision 23). Chapter 10 lists every stale number.</p></div>
+    <div class="card"><h3 class="h4">3. The auction is not the novelty</h3><p>Decentralised auctions exist since 2009. Our contribution is <b>ownership when the radio splits</b>. Lead with that.</p></div>
+    <div class="card"><h3 class="h4">4. Say the limits before they're found</h3><p>A judge trusts a team that volunteers where it loses. Chapter 9 lists them; each slide chapter repeats the ones that slide touches.</p></div>
   </div>
 </section>
 
@@ -266,12 +266,12 @@ details.chk div{padding:0 0 12px}
   <p>"Remove the hub, let the drones decide among themselves" is the obvious answer, and other teams will give it. It quietly removes something the hub was doing for free: <b>being the single place that knows who owns each parcel</b>.</p>
   <p>As long as every drone hears every other, a decentralised auction works. But city radio is not like that. Tall buildings make radio canyons, hills make shadows, storms and distance cut links. The fleet <b>splits</b> into groups (a <b>partition</b>) that cannot hear each other. Now picture this:</p>
   <div class="chain">
-    <div class="st"><div class="dot d">1</div><div><h4>Drone A claims parcel P</h4><p>A wins the auction and flies towards depot D1 to collect P.</p></div></div>
-    <div class="st"><div class="dot d">2</div><div><h4>The radio splits</h4><p>A flies into a radio shadow. Drones on the other side stop hearing A. Is A dead, or just unreachable? From outside, the two look identical.</p></div></div>
-    <div class="st"><div class="dot d">3</div><div><h4>The other side re-assigns P</h4><p>To avoid leaving P stranded, drone B claims it.</p></div></div>
-    <div class="st"><div class="dot" style="background:var(--red)">!</div><div><h4>Both arrive</h4><p>A was alive all along. Both fly P's route. Two sorties, wasted battery, and if the depot gives out two parcels, a customer gets the same order twice. This is called <b>split-brain</b>.</p></div></div>
+    <div class="st"><div class="dot d">1</div><div><h3 class="h4">Drone A claims parcel P</h3><p>A wins the auction and flies towards depot D1 to collect P.</p></div></div>
+    <div class="st"><div class="dot d">2</div><div><h3 class="h4">The radio splits</h3><p>A flies into a radio shadow. Drones on the other side stop hearing A. Is A dead, or just unreachable? From outside, the two look identical.</p></div></div>
+    <div class="st"><div class="dot d">3</div><div><h3 class="h4">The other side re-assigns P</h3><p>To avoid leaving P stranded, drone B claims it.</p></div></div>
+    <div class="st"><div class="dot" style="background:var(--red)">!</div><div><h3 class="h4">Both arrive</h3><p>A was alive all along. Both fly P's route. Two sorties, wasted battery, and if the depot gives out two parcels, a customer gets the same order twice. This is called <b>split-brain</b>.</p></div></div>
   </div>
-  <div class="pinkbox"><h4>The sentence to remember</h4><p>"Exactly-once messaging is not exactly-once physical delivery." De-duplicating radio messages doesn't help: both drones acted correctly on what they knew. The fix has to be an <b>ownership rule that still works while the drones can't talk</b>. That is what PACT is.</p></div>
+  <div class="pinkbox"><h3 class="h4">The sentence to remember</h3><p>"Exactly-once messaging is not exactly-once physical delivery." De-duplicating radio messages doesn't help: both drones acted correctly on what they knew. The fix has to be an <b>ownership rule that still works while the drones can't talk</b>. That is what PACT is.</p></div>
 
   <h2>The seven questions PACT had to answer</h2>
   <ol>
@@ -316,11 +316,11 @@ details.chk div{padding:0 0 12px}
   <p>Thirty seconds: say who we are, the category, the team and our guide. The speaker note is exactly "0:00-0:30. Who we are, the category, the team and our guide." Don't explain anything technical yet; slide 2 opens with the hook.</p>
   <h2>Decode the title before someone asks</h2>
   <div class="grid3">
-    <div class="card"><h4>Partition-Aware</h4><p>Built for the moment the radio network splits into groups that can't hear each other (dead zones, distance, storms, towers).</p></div>
-    <div class="card"><h4>Coordination</h4><p>Drones share out delivery jobs among themselves, with claims, leases and depot hand-off rules.</p></div>
-    <div class="card"><h4>Transport</h4><p>The domain: drone logistics and parcel delivery.</p></div>
+    <div class="card"><h3 class="h4">Partition-Aware</h3><p>Built for the moment the radio network splits into groups that can't hear each other (dead zones, distance, storms, towers).</p></div>
+    <div class="card"><h3 class="h4">Coordination</h3><p>Drones share out delivery jobs among themselves, with claims, leases and depot hand-off rules.</p></div>
+    <div class="card"><h3 class="h4">Transport</h3><p>The domain: drone logistics and parcel delivery.</p></div>
   </div>
-  <div class="say"><h4>Say it like this</h4><p>"We're team PANGnovates from Saveetha Engineering College. Our entry is PACT, Partition-Aware Coordination for Transport, in the decentralised multi-agent coordination category. I'm [name], [role]; with me are [names]; our guide is Dr. Karthika R N. PACT is a drone fleet that keeps delivering when the brain goes dark."</p></div>
+  <div class="say"><h3 class="h4">Say it like this</h3><p>"We're team PANGnovates from Saveetha Engineering College. Our entry is PACT, Partition-Aware Coordination for Transport, in the decentralised multi-agent coordination category. I'm [name], [role]; with me are [names]; our guide is Dr. Karthika R N. PACT is a drone fleet that keeps delivering when the brain goes dark."</p></div>
   <p class="cap">The tagline "A drone fleet that keeps delivering when the brain goes dark" comes from our project brief (<code>docs/PACT_LLM_CONTEXT.md</code>); it is not printed on the slide, so it is optional.</p>
   <div class="check" data-items='[["Expand PACT and say what &apos;partition-aware&apos; means.","Partition-Aware Coordination for Transport. Partition-aware: designed for the radio network splitting into groups that cannot hear each other."]]'></div>
 </section>
@@ -335,10 +335,10 @@ details.chk div{padding:0 0 12px}
 
   <h2>The city illustration: four ideas in one picture</h2>
   <div class="grid2">
-    <div class="card"><h4>Local auction: neighbours only</h4><p>Drones bid for jobs against the drones they can hear, not through a server. Explained in step 2 below.</p></div>
-    <div class="card"><h4>Radio shadow: silence is planned</h4><p>The violet wall is a radio shadow (buildings). PACT learns where shadows are and gives a drone a longer lease before it flies through one, so its silence isn't mistaken for death.</p></div>
-    <div class="card"><h4>Hub dark: no brain to lose</h4><p>The tower with the red light is the old central hub. In PACT there's nothing there to fail.</p></div>
-    <div class="card"><h4>Depot = the lock: newest claim only</h4><p>The depot hands a parcel only to the drone holding the newest (highest-epoch) claim. It is a lock on its own parcels, not a fleet controller.</p></div>
+    <div class="card"><h3 class="h4">Local auction: neighbours only</h3><p>Drones bid for jobs against the drones they can hear, not through a server. Explained in step 2 below.</p></div>
+    <div class="card"><h3 class="h4">Radio shadow: silence is planned</h3><p>The violet wall is a radio shadow (buildings). PACT learns where shadows are and gives a drone a longer lease before it flies through one, so its silence isn't mistaken for death.</p></div>
+    <div class="card"><h3 class="h4">Hub dark: no brain to lose</h3><p>The tower with the red light is the old central hub. In PACT there's nothing there to fail.</p></div>
+    <div class="card"><h3 class="h4">Depot = the lock: newest claim only</h3><p>The depot hands a parcel only to the drone holding the newest (highest-epoch) claim. It is a lock on its own parcels, not a fleet controller.</p></div>
   </div>
 
   <h2>The life of one parcel, end to end</h2>
@@ -346,13 +346,13 @@ details.chk div{padding:0 0 12px}
   <div class="states"><span>UNASSIGNED</span><i>→</i><span>CLAIMED</span><i>→</i><span>COMMITTED</span><i>→</i><span class="g">PICKED_UP</span><i>→</i><span class="g">DELIVERED</span><i>or</i><span>ABORTED</span></div>
   <p class="cap">Ranks 0 → 1 → 2 → 3 → 4. States only move forward; going "back" to UNASSIGNED is a new epoch, never a regression. <code>sim3d/src/sim/Task.ts</code></p>
   <div class="chain">
-    <div class="st"><div class="dot">1</div><div><div class="who">Origin depot writes</div><h4>An order arrives</h4><p>The depot nearest the drop (85% of the time) creates the task, e.g. id <code>D1:00001234:ab12</code> (depot : time : random), state UNASSIGNED, epoch 0, with priority 1–3, deadline and weight. It gossips it out.</p></div></div>
-    <div class="st"><div class="dot">2</div><div><div class="who">Each idle drone decides alone</div><h4>Score and bid</h4><p>Every 0.3 s an idle drone scores the open jobs it can see: <code>2.0×(4−priority) − 1.0×distance_km − 1.5×lateness_min − 1.0×energy − 0.5×pad contention</code>, minus a radio-shadow term. Jobs it can't do safely are skipped: payload over 2 kg, a no-fly zone, or a battery that can't cover the job <i>plus</i> flying home <i>plus</i> a 20% reserve, estimated 15% pessimistically. It broadcasts <code>CLAIM</code> for its best job.</p></div></div>
-    <div class="st"><div class="dot">3</div><div><div class="who">Drones within radio range</div><h4>Back off if outbid</h4><p>It waits a 0.85 s claim window (long enough that the later of two bidders always hears the earlier bid). If a neighbour bid better, or equal with a lower drone ID, it backs off and tries another job.</p></div></div>
-    <div class="st"><div class="dot">4</div><div><div class="who">The winning drone writes</div><h4>CLAIMED, epoch 1, lease 20 s</h4><p>Allowed only if its copy shows the job UNASSIGNED, it heard the origin depot in the last 3 s, and the partition policy allows new claims. The claim raises the epoch to 1 and starts a 20 s lease (longer if a radio shadow is forecast).</p></div></div>
-    <div class="st"><div class="dot">5</div><div><div class="who">The owner writes; the depot acknowledges</div><h4>COMMITTED after 3 s; renew every 5 s</h4><p>After 3 s unchallenged the claim becomes COMMITTED. Every 5 s the owner renews. A renewal only counts once the origin depot confirms it in its status message, and the owner measures its lease from the <i>write time</i> of its last confirmed renewal (the cautious end).</p></div></div>
-    <div class="st"><div class="dot">6</div><div><div class="who">Only the origin depot writes</div><h4>Pickup: the depot is the judge</h4><p>At the hand-off bay the drone loads for 2 s and sends <code>PICKUP_REQ</code>. The depot grants it only if this drone owns the <b>current</b> epoch and nobody has been granted this parcel before; it writes PICKED_UP and replies <code>PICKUP_GRANT</code>. Anyone else gets <code>TASK_TAKEN</code>.</p></div></div>
-    <div class="st"><div class="dot">7</div><div><div class="who">The owner writes</div><h4>Point of no return, then DELIVERED</h4><p>After pickup, ownership is sticky: the lease no longer expires on silence, because the parcel is physically in that drone. It flies, unloads for 2 s, writes DELIVERED. The record becomes a tombstone so late gossip can't resurrect it.</p></div></div>
+    <div class="st"><div class="dot">1</div><div><div class="who">Origin depot writes</div><h3 class="h4">An order arrives</h3><p>The depot nearest the drop (85% of the time) creates the task, e.g. id <code>D1:00001234:ab12</code> (depot : time : random), state UNASSIGNED, epoch 0, with priority 1–3, deadline and weight. It gossips it out.</p></div></div>
+    <div class="st"><div class="dot">2</div><div><div class="who">Each idle drone decides alone</div><h3 class="h4">Score and bid</h3><p>Every 0.3 s an idle drone scores the open jobs it can see: <code>2.0×(4−priority) − 1.0×distance_km − 1.5×lateness_min − 1.0×energy − 0.5×pad contention</code>, minus a radio-shadow term. Jobs it can't do safely are skipped: payload over 2 kg, a no-fly zone, or a battery that can't cover the job <i>plus</i> flying home <i>plus</i> a 20% reserve, estimated 15% pessimistically. It broadcasts <code>CLAIM</code> for its best job.</p></div></div>
+    <div class="st"><div class="dot">3</div><div><div class="who">Drones within radio range</div><h3 class="h4">Back off if outbid</h3><p>It waits a 0.85 s claim window (long enough that the later of two bidders always hears the earlier bid). If a neighbour bid better, or equal with a lower drone ID, it backs off and tries another job.</p></div></div>
+    <div class="st"><div class="dot">4</div><div><div class="who">The winning drone writes</div><h3 class="h4">CLAIMED, epoch 1, lease 20 s</h3><p>Allowed only if its copy shows the job UNASSIGNED, it heard the origin depot in the last 3 s, and the partition policy allows new claims. The claim raises the epoch to 1 and starts a 20 s lease (longer if a radio shadow is forecast).</p></div></div>
+    <div class="st"><div class="dot">5</div><div><div class="who">The owner writes; the depot acknowledges</div><h3 class="h4">COMMITTED after 3 s; renew every 5 s</h3><p>After 3 s unchallenged the claim becomes COMMITTED. Every 5 s the owner renews. A renewal only counts once the origin depot confirms it in its status message, and the owner measures its lease from the <i>write time</i> of its last confirmed renewal (the cautious end).</p></div></div>
+    <div class="st"><div class="dot">6</div><div><div class="who">Only the origin depot writes</div><h3 class="h4">Pickup: the depot is the judge</h3><p>At the hand-off bay the drone loads for 2 s and sends <code>PICKUP_REQ</code>. The depot grants it only if this drone owns the <b>current</b> epoch and nobody has been granted this parcel before; it writes PICKED_UP and replies <code>PICKUP_GRANT</code>. Anyone else gets <code>TASK_TAKEN</code>.</p></div></div>
+    <div class="st"><div class="dot">7</div><div><div class="who">The owner writes</div><h3 class="h4">Point of no return, then DELIVERED</h3><p>After pickup, ownership is sticky: the lease no longer expires on silence, because the parcel is physically in that drone. It flies, unloads for 2 s, writes DELIVERED. The record becomes a tombstone so late gossip can't resurrect it.</p></div></div>
   </div>
   <div class="note"><b>The single-writer rule</b> (why this is safe): a drone may only <i>claim</i> a job it sees UNASSIGNED. Only the job's origin depot may write PICKED_UP, re-open an expired lease, or abort and replace a lost parcel. Drones never "take over" a claim that looks expired to them; they wait for the depot to re-open it. With one re-opener that saw every renewal it acknowledged, the old owner always stops first. A naive rule where any observer could re-open broke the guarantee in 673 of 2,000 randomized trials; ours broke it in 0 of 4,000 (Decision 16).</div>
 
@@ -362,7 +362,7 @@ details.chk div{padding:0 0 12px}
     <div class="fig" id="fig" role="img" aria-label="Timeline of fenced ownership: drone A claims, loses radio, stops itself at 25 s, depot re-opens at 27.4 s, drone B takes the parcel"></div>
     <div class="steps">
       <div class="n" id="sn">Step 1 of 6</div>
-      <h4 id="st"></h4>
+      <h3 class="h4" id="st"></h3>
       <p id="sp"></p>
       <div class="dots" id="dots"></div>
       <div class="ctl"><button id="prev">Back</button><button id="next" class="solid">Next step</button></div>
@@ -373,9 +373,9 @@ details.chk div{padding:0 0 12px}
   <h2>Where the obvious designs break</h2>
   <p>This is the "why is it best suited" part of KPIT's question. All three were built and measured on the same maps and faults.</p>
   <div class="grid3">
-    <div class="card"><h4>Elect a new leader</h4><p>When the hub dies, drones elect a replacement (Raft-style). It recovers from hub loss, but an election needs a <b>majority</b>. In a split, the minority side cannot elect anyone, so it stalls. In a 4 | 4 split <i>neither</i> side has a majority: <b>0 claims</b> fleet-wide for 300 s, and 53 elections per run on the canyon map.</p><div class="where">sim3d/src/sim/LeaderElection.ts · results/sweep_leader/sides.md</div></div>
-    <div class="card"><h4>Auction with no fencing</h4><p>Same auction as PACT but no epochs, leases or depot check (<code>cbba_plain</code>). In a split, each side believes jobs held by drones it can't hear are open, and claims them. The depot gives each claimant a parcel: <b>3.7–17.8 duplicate deliveries per run</b>, and 10.4 at 48 drones even with no split.</p><div class="where">results/sweep_nofence · results/scale</div></div>
-    <div class="card"><h4>Greedy nearest job</h4><p>Each drone grabs the nearest feasible job. Simple, no conflicts on a shared board, but it ignores priority and deadlines: <b>66.5% on time</b> vs PACT's 72.5%, and 28.6% vs 46.0% in the battery crunch. It delivers more parcels, just the wrong ones first.</p><div class="where">results/summary.md (s0, s6)</div></div>
+    <div class="card"><h3 class="h4">Elect a new leader</h3><p>When the hub dies, drones elect a replacement (Raft-style). It recovers from hub loss, but an election needs a <b>majority</b>. In a split, the minority side cannot elect anyone, so it stalls. In a 4 | 4 split <i>neither</i> side has a majority: <b>0 claims</b> fleet-wide for 300 s, and 53 elections per run on the canyon map.</p><div class="where">sim3d/src/sim/LeaderElection.ts · results/sweep_leader/sides.md</div></div>
+    <div class="card"><h3 class="h4">Auction with no fencing</h3><p>Same auction as PACT but no epochs, leases or depot check (<code>cbba_plain</code>). In a split, each side believes jobs held by drones it can't hear are open, and claims them. The depot gives each claimant a parcel: <b>3.7–17.8 duplicate deliveries per run</b>, and 10.4 at 48 drones even with no split.</p><div class="where">results/sweep_nofence · results/scale</div></div>
+    <div class="card"><h3 class="h4">Greedy nearest job</h3><p>Each drone grabs the nearest feasible job. Simple, no conflicts on a shared board, but it ignores priority and deadlines: <b>66.5% on time</b> vs PACT's 72.5%, and 28.6% vs 46.0% in the battery crunch. It delivers more parcels, just the wrong ones first.</p><div class="where">results/summary.md (s0, s6)</div></div>
   </div>
 
   <h2>What PACT adds: the five mechanisms on the right of the slide</h2>
@@ -413,9 +413,9 @@ details.chk div{padding:0 0 12px}
 
   <h3>5. Formally model-checked: "201 M states, 0 errors"</h3>
   <p>We wrote the ownership protocol in TLA+ (<code>docs/formal/PACTOwnership.tla</code>, 213 lines) and let the TLC model checker explore every possible ordering of events: messages lost, duplicated or reordered, partitions, crashes, clocks drifting. Scope: 1 parcel, 1 depot, 2 drones, leases of 2 or 4 ticks. It checked <b>201,334,513 distinct states with 0 violations</b> of "no double pickup" and "never re-open under a live owner" (stopped by hand, not exhausted). The check isn't vacuous: remove the fence, or set the drift margin to 0, and TLC finds a counterexample in 9 steps.</p>
-  <div class="pinkbox"><h4>Frame it correctly</h4><p>"Bounded model check of a one-parcel abstraction" is evidence, not a proof of the TypeScript code. It also caught a real modelling bug at depth 13 that we fixed.</p></div>
+  <div class="pinkbox"><h3 class="h4">Frame it correctly</h3><p>"Bounded model check of a one-parcel abstraction" is evidence, not a proof of the TypeScript code. It also caught a real modelling bug at depth 13 that we fixed.</p></div>
 
-  <div class="say"><h4>Say it like this (about 90 seconds)</h4>
+  <div class="say"><h3 class="h4">Say it like this (about 90 seconds)</h3>
   <p>"Every team will remove the hub. That's the easy part. The hard part is that the hub was also the one place that knew who owns each parcel. When the radio splits the fleet, two drones can both decide to fly the same parcel."</p>
   <p>"Here's where the obvious designs break, and we measured each. Elect a new leader: the cut-off side can't win a vote, so it makes zero claims. An auction without fencing double-delivers, up to 17.8 times per run. Greedy ignores deadlines."</p>
   <p>"PACT adds five things. Every claim carries an epoch and a lease; a cut-off owner stops itself before anyone may re-open its job, and the depot hands a parcel only to the newest claim. Zero duplicates in 180 split runs. Leases are sized from a radio-shadow map, so silence in a known dead zone isn't mistaken for death: 56% fewer false failovers. Failure is confirmed by peers in 3.7 seconds. And we model-checked the ownership core in TLA+: 201 million states, no errors. To be honest, the depot lock almost never fires. The other layers do the work. But when a drone freezes, it stopped 12 duplicates."</p></div>
@@ -434,10 +434,10 @@ details.chk div{padding:0 0 12px}
 
   <h2>The four designs</h2>
   <div class="grid2">
-    <div class="card"><h4>Central hub, no standby <code>central_hub_loss</code></h4><p>A dispatcher with global knowledge plans every 2 s using the <i>same</i> scoring function as PACT (greedy assignment of best drone–job pairs). It's killed at 180 s; drones finish their job and go home. While alive it's the best planner we have (<code>central_full</code>, the upper bound).</p></div>
-    <div class="card"><h4>Leader vote <code>leader_elect</code></h4><p>The hub, plus Raft-style election when it dies: terms, one vote each, majority of the full roster, PreVote, CheckQuorum, heartbeats every 0.5 s. Messages hop drone to drone over the simulated radio. We gave it every advantage: ideal routing, and claims through one shared board so duplicates are impossible by construction.</p></div>
-    <div class="card"><h4>Neighbour auction, no fence <code>cbba_plain</code></h4><p>PACT's exact radio auction with none of the ownership layers: no epochs, no leases, no zombie-stop, no depot check. It treats jobs held by drones it can't hear as open.</p></div>
-    <div class="card ink"><h4>PACT <code>pact</code></h4><p>Auction + fenced ownership + replicated board + partition policy + evidence-based failure detection + planned silence.</p></div>
+    <div class="card"><h3 class="h4">Central hub, no standby <code>central_hub_loss</code></h3><p>A dispatcher with global knowledge plans every 2 s using the <i>same</i> scoring function as PACT (greedy assignment of best drone–job pairs). It's killed at 180 s; drones finish their job and go home. While alive it's the best planner we have (<code>central_full</code>, the upper bound).</p></div>
+    <div class="card"><h3 class="h4">Leader vote <code>leader_elect</code></h3><p>The hub, plus Raft-style election when it dies: terms, one vote each, majority of the full roster, PreVote, CheckQuorum, heartbeats every 0.5 s. Messages hop drone to drone over the simulated radio. We gave it every advantage: ideal routing, and claims through one shared board so duplicates are impossible by construction.</p></div>
+    <div class="card"><h3 class="h4">Neighbour auction, no fence <code>cbba_plain</code></h3><p>PACT's exact radio auction with none of the ownership layers: no epochs, no leases, no zombie-stop, no depot check. It treats jobs held by drones it can't hear as open.</p></div>
+    <div class="card ink"><h3 class="h4">PACT <code>pact</code></h3><p>Auction + fenced ownership + replicated board + partition policy + evidence-based failure detection + planned silence.</p></div>
   </div>
 
   <h2>The table, row by row</h2>
@@ -456,9 +456,9 @@ details.chk div{padding:0 0 12px}
   <h2>"STRICT / OPT.": the partition policies</h2>
   <p>When a drone is cut off, should it still take <i>new</i> jobs? Jobs already claimed or picked up always continue. For new ones, the operator picks one fixed rule:</p>
   <div class="grid3">
-    <div class="card"><h4>STRICT</h4><p>The map is cut into 500 m hexagonal shards; each depot leases its nearby shards to a drone (30 s leases, renewed every 10 s). You may claim a new job only in a shard whose lease holder you can reach. Safest, can stall a side with no lease holder.</p></div>
-    <div class="card"><h4>QUORUM <small>(default)</small></h4><p>Claim only if you can reach a strict majority of the configured fleet roster (minus drones you've declared failed). A side without a majority waits. In a 4 | 4 split nobody has one.</p></div>
-    <div class="card"><h4>OPTIMISTIC_BOUNDED</h4><p>QUORUM, or, without quorum, at most 1 non-urgent claim at a time. Never a priority-1 (urgent) job. Most deliveries, a small bounded risk, with the depot lock as backstop.</p></div>
+    <div class="card"><h3 class="h4">STRICT</h3><p>The map is cut into 500 m hexagonal shards; each depot leases its nearby shards to a drone (30 s leases, renewed every 10 s). You may claim a new job only in a shard whose lease holder you can reach. Safest, can stall a side with no lease holder.</p></div>
+    <div class="card"><h3 class="h4">QUORUM <small>(default)</small></h3><p>Claim only if you can reach a strict majority of the configured fleet roster (minus drones you've declared failed). A side without a majority waits. In a 4 | 4 split nobody has one.</p></div>
+    <div class="card"><h3 class="h4">OPTIMISTIC_BOUNDED</h3><p>QUORUM, or, without quorum, at most 1 non-urgent claim at a time. Never a priority-1 (urgent) job. Most deliveries, a small bounded risk, with the depot lock as backstop.</p></div>
   </div>
   <div class="scroll"><table>
     <thead><tr><th>Scenario (30 seeds each)</th><th>Policy</th><th>On time</th><th>Delivered</th><th>Duplicates / run</th><th>Msgs / drone / min</th></tr></thead>
@@ -478,14 +478,14 @@ details.chk div{padding:0 0 12px}
 
   <h2>The price we pay</h2>
   <div class="grid2">
-    <div class="card ink"><h4>77–122 messages per drone per minute</h4><p>Not counting the 10 Hz heartbeat beacons. Healthy coastal map: 77.3; canyon STRICT: 117.7; dense downtown healthy: 121.7 (just over our own 120 budget). Still 1.3–2.4× fewer than the leader vote (151–186).</p></div>
-    <div class="card ink"><h4>Bytes grow with fleet size</h4><p>Message count stays flat (74 → 85 from 6 to 48 drones), but each gossip message carries more of the board: per drone 1.2 → 6.6 KB/s, whole fleet 7 → 316 KB/s. Delta gossip is our first roadmap item.</p></div>
-    <div class="card ink"><h4>Depots need a backhaul</h4><p>A wired or cellular link between depots (Decision 20). It's a transport, not a coordinator: it carries the same gossip and can be cut. Without it, maps whose depots are out of radio range of each other never reach QUORUM.</p></div>
-    <div class="card ink"><h4>For an operator: about ₹73,400 a year saved</h4><p>No hub server to run. Basis printed on the slide: AWS EC2 t3.medium × 2 (primary + standby) in Mumbai at $0.0448/h, ₹93.5/$: 2 × 0.0448 × 8,760 h × 93.5 ≈ ₹73,390.</p></div>
+    <div class="card ink"><h3 class="h4">77–122 messages per drone per minute</h3><p>Not counting the 10 Hz heartbeat beacons. Healthy coastal map: 77.3; canyon STRICT: 117.7; dense downtown healthy: 121.7 (just over our own 120 budget). Still 1.3–2.4× fewer than the leader vote (151–186).</p></div>
+    <div class="card ink"><h3 class="h4">Bytes grow with fleet size</h3><p>Message count stays flat (74 → 85 from 6 to 48 drones), but each gossip message carries more of the board: per drone 1.2 → 6.6 KB/s, whole fleet 7 → 316 KB/s. Delta gossip is our first roadmap item.</p></div>
+    <div class="card ink"><h3 class="h4">Depots need a backhaul</h3><p>A wired or cellular link between depots (Decision 20). It's a transport, not a coordinator: it carries the same gossip and can be cut. Without it, maps whose depots are out of radio range of each other never reach QUORUM.</p></div>
+    <div class="card ink"><h3 class="h4">For an operator: about ₹73,400 a year saved</h3><p>No hub server to run. Basis printed on the slide: AWS EC2 t3.medium × 2 (primary + standby) in Mumbai at $0.0448/h, ₹93.5/$: 2 × 0.0448 × 8,760 h × 93.5 ≈ ₹73,390.</p></div>
   </div>
-  <div class="pinkbox"><h4>The healthy-case truth</h4><p>With nothing failing, the central planner is slightly better: 74.5% vs 72.5% on time, 19.3 vs 19.0 deliveries (confidence intervals overlap). Also: the central baselines show 0 radio messages because they act on an ideal shared board, which flatters them. Message comparisons are only fair between PACT and the leader vote.</p></div>
+  <div class="pinkbox"><h3 class="h4">The healthy-case truth</h3><p>With nothing failing, the central planner is slightly better: 74.5% vs 72.5% on time, 19.3 vs 19.0 deliveries (confidence intervals overlap). Also: the central baselines show 0 radio messages because they act on an ideal shared board, which flatters them. Message comparisons are only fair between PACT and the leader vote.</p></div>
 
-  <div class="say"><h4>Say it like this (about 75 seconds)</h4>
+  <div class="say"><h3 class="h4">Say it like this (about 75 seconds)</h3>
   <p>"Four designs, the same faults. Read each row as one moment of the night. When the hub dies, the central fleet drops to 44.7%; the other three survive, so that row alone doesn't make us special."</p>
   <p>"The split is what separates us. A leader vote, which we built Raft-style with ideal routing in its favour, can't elect on the cut-off side, so that side makes zero claims and it delivers 25.4 parcels to our 31.4, using 1.3 to 2.4 times the radio. The unfenced auction keeps both sides working but delivers the same parcel twice, 3.7 to 17.8 times a run, and 10 times a run at 48 drones even with no split. PACT keeps both sides working with zero duplicates."</p>
   <p>"Our price is radio traffic: 77 to 122 messages per drone per minute, and bytes that grow with fleet size. For an operator there's no hub to run, about ₹73,000 a year."</p></div>
@@ -508,8 +508,8 @@ details.chk div{padding:0 0 12px}
 
   <h2>Two implementations of one protocol</h2>
   <div class="grid2">
-    <div class="card ink"><img src="media/sim3d.jpg" alt="sim3d viewer on the coastal_metro map" loading="lazy" style="border-radius:8px;margin-bottom:10px"><h4>sim3d: the experiment engine</h4><p>TypeScript, React Three Fiber (Three.js), runs in the browser and headless in Node. 8 procedurally generated city maps (2–12 km), 35 YAML fault scenarios, 8 systems to compare, the benchmark, the sweep, a 3D viewer, a replay viewer and a scripted demo. Every number in the deck except the AeroPACT box comes from here.</p></div>
-    <div class="card ink"><img src="media/gz_fleet.jpg" alt="AeroPACT fleet in Gazebo" loading="lazy" style="border-radius:8px;margin-bottom:10px"><h4>AeroPACT: the robotics build</h4><p>The same protocol as real robotics software: ROS 2 Jazzy, 12 colcon packages, C++17 lifecycle components, one component container per drone (its "companion computer"), Gazebo Harmonic physics, PX4 v1.16 autopilots in the loop, and an authenticated UDP mesh radio. Apache-2.0.</p></div>
+    <div class="card ink"><img src="media/sim3d.jpg" alt="sim3d viewer on the coastal_metro map" loading="lazy" style="border-radius:8px;margin-bottom:10px"><h3 class="h4">sim3d: the experiment engine</h3><p>TypeScript, React Three Fiber (Three.js), runs in the browser and headless in Node. 8 procedurally generated city maps (2–12 km), 35 YAML fault scenarios, 8 systems to compare, the benchmark, the sweep, a 3D viewer, a replay viewer and a scripted demo. Every number in the deck except the AeroPACT box comes from here.</p></div>
+    <div class="card ink"><img src="media/gz_fleet.jpg" alt="AeroPACT fleet in Gazebo" loading="lazy" style="border-radius:8px;margin-bottom:10px"><h3 class="h4">AeroPACT: the robotics build</h3><p>The same protocol as real robotics software: ROS 2 Jazzy, 12 colcon packages, C++17 lifecycle components, one component container per drone (its "companion computer"), Gazebo Harmonic physics, PX4 v1.16 autopilots in the loop, and an authenticated UDP mesh radio. Apache-2.0.</p></div>
   </div>
 
   <h3>Inside sim3d: one tick of the engine</h3>
@@ -545,8 +545,8 @@ details.chk div{padding:0 0 12px}
 
   <h2>The AeroPACT numbers on the slide</h2>
   <div class="grid2">
-    <div class="finding"><h4>Hub dies: central 59 → 20%, PACT 70 → 67%</h4><p>Kinematic backend, 6 drones, 1.2 km district, 5 seeds, hub killed at 240 s. "45 / 45 runs held every invariant" = every PACT run (3 policies × 3 scenarios × 5 seeds).</p><div class="src">aeropact/results/summary.md</div></div>
-    <div class="finding"><h4>PX4 SITL: 4 autopilots, 6 / 6 delivered</h4><p>Real PX4 v1.16 firmware in Gazebo, 600 s in real time, 100% on time. In the failure test, a motor cut becomes a PX4 flight termination, and the drone is declared failed <i>before</i> its job is re-offered.</p><div class="src">aeropact/README.md, test_px4_*</div></div>
+    <div class="finding"><h3 class="h4">Hub dies: central 59 → 20%, PACT 70 → 67%</h3><p>Kinematic backend, 6 drones, 1.2 km district, 5 seeds, hub killed at 240 s. "45 / 45 runs held every invariant" = every PACT run (3 policies × 3 scenarios × 5 seeds).</p><div class="src">aeropact/results/summary.md</div></div>
+    <div class="finding"><h3 class="h4">PX4 SITL: 4 autopilots, 6 / 6 delivered</h3><p>Real PX4 v1.16 firmware in Gazebo, 600 s in real time, 100% on time. In the failure test, a motor cut becomes a PX4 flight termination, and the drone is declared failed <i>before</i> its job is re-offered.</p><div class="src">aeropact/README.md, test_px4_*</div></div>
   </div>
 
   <h2>What the test counts mean</h2>
@@ -568,7 +568,7 @@ details.chk div{padding:0 0 12px}
 /?scenario=s1_hub_loss&amp;autostart
 # other flags: ?map=  ?replay  ?demo (scripted 5-min demo)  ?film (no panels)</code></pre>
 
-  <div class="say"><h4>Say it like this (about 60 seconds)</h4>
+  <div class="say"><h3 class="h4">Say it like this (about 60 seconds)</h3>
   <p>"It runs. Here's the 65-second demo: the same city, seed and orders side by side. At 0:19 the hub dies; the central fleet stops taking work, PACT carries on: 7 deliveries against 18. At 0:40 the radio splits six drones three and three; both sides keep delivering with zero duplicates."</p>
   <p>"We built the protocol twice. A TypeScript simulator for 1,700+ seeded experiments, and AeroPACT, real ROS 2 software with one container per drone, Gazebo physics and PX4 autopilots in the loop. There, when the hub dies the central planner falls from 59 to 20% on time; PACT goes 70 to 67, and all 45 runs held every invariant. With four PX4 autopilots, six of six parcels delivered. About 1,100 automated tests across both. The limit: no real flights yet."</p></div>
 
@@ -594,12 +594,12 @@ details.chk div{padding:0 0 12px}
 
   <h2>Why each target number</h2>
   <div class="grid2">
-    <div class="card"><h4>Delta gossip: ≤ 0.2 Mbit/s per channel at 48 drones (today 2.5)</h4><p>ESP-NOW (the ESP32's peer-to-peer Wi-Fi mode) runs at 1 Mbit/s nominal; Espressif measured about 214 kbit/s in open air. Our 48-drone fleet on one map sends about 2.5 Mbit/s today (316 KB/s × 8). So we need roughly 12× less per channel: send only what changed (delta gossip) and split the fleet across channels or neighbourhoods. This is the scaling weakness from slide 3, turned into a target.</p></div>
-    <div class="card"><h4>Latency-tolerant leases: ≥ 60% on time at 25 s latency (today 28%)</h4><p>Our own stress test (Decision 27): with every message delayed up to 25 s, longer than the 20 s lease, PACT stays safe (0 duplicates) but on-time falls to 27.9%, because owners keep timing out. The fix is leases that adapt to measured link delay.</p></div>
-    <div class="card"><h4>Depot failover: 0 parcels lost in a depot crash</h4><p>Today a depot is the only writer for its own parcels. If it crashes, its waiting orders are stuck until it returns. Phase 1 adds a standby for that role. Admit this weakness if asked: "the depot is a single point of failure for its own parcels, not for the fleet."</p></div>
-    <div class="card"><h4>Relay drone: heal splits within 60 s (Phase 2)</h4><p>Send an idle drone to a position that reconnects the two sides of a split.</p></div>
-    <div class="card"><h4>Wind-aware bids: 0 battery-reserve breaches (Phase 3)</h4><p>The energy estimate already includes headwind; real wind is gustier than our model. Target: no drone ever dips below its reserve.</p></div>
-    <div class="card ink"><h4>Kit per drone: ₹17,218</h4><p>Raspberry Pi 5 ₹13,409 + ESP32-S3 ₹1,299 + microSD, regulator and cooler ₹2,510, including GST, prices checked 20 Nov 2026 (robu.in, probots.co.in and others). Airframes and flight controllers extra.</p></div>
+    <div class="card"><h3 class="h4">Delta gossip: ≤ 0.2 Mbit/s per channel at 48 drones (today 2.5)</h3><p>ESP-NOW (the ESP32's peer-to-peer Wi-Fi mode) runs at 1 Mbit/s nominal; Espressif measured about 214 kbit/s in open air. Our 48-drone fleet on one map sends about 2.5 Mbit/s today (316 KB/s × 8). So we need roughly 12× less per channel: send only what changed (delta gossip) and split the fleet across channels or neighbourhoods. This is the scaling weakness from slide 3, turned into a target.</p></div>
+    <div class="card"><h3 class="h4">Latency-tolerant leases: ≥ 60% on time at 25 s latency (today 28%)</h3><p>Our own stress test (Decision 27): with every message delayed up to 25 s, longer than the 20 s lease, PACT stays safe (0 duplicates) but on-time falls to 27.9%, because owners keep timing out. The fix is leases that adapt to measured link delay.</p></div>
+    <div class="card"><h3 class="h4">Depot failover: 0 parcels lost in a depot crash</h3><p>Today a depot is the only writer for its own parcels. If it crashes, its waiting orders are stuck until it returns. Phase 1 adds a standby for that role. Admit this weakness if asked: "the depot is a single point of failure for its own parcels, not for the fleet."</p></div>
+    <div class="card"><h3 class="h4">Relay drone: heal splits within 60 s (Phase 2)</h3><p>Send an idle drone to a position that reconnects the two sides of a split.</p></div>
+    <div class="card"><h3 class="h4">Wind-aware bids: 0 battery-reserve breaches (Phase 3)</h3><p>The energy estimate already includes headwind; real wind is gustier than our model. Target: no drone ever dips below its reserve.</p></div>
+    <div class="card ink"><h3 class="h4">Kit per drone: ₹17,218</h3><p>Raspberry Pi 5 ₹13,409 + ESP32-S3 ₹1,299 + microSD, regulator and cooler ₹2,510, including GST, prices checked 20 Nov 2026 (robu.in, probots.co.in and others). Airframes and flight controllers extra.</p></div>
   </div>
 
   <h2>How AeroPACT already prepares for hardware</h2>
@@ -609,7 +609,7 @@ details.chk div{padding:0 0 12px}
     <li>The radio bridge already authenticates every frame (HMAC-SHA256 or Ed25519 per node) and rejects replays; it does not stop jamming.</li>
   </ul>
 
-  <div class="say"><h4>Say it like this (about 45 seconds)</h4>
+  <div class="say"><h3 class="h4">Say it like this (about 45 seconds)</h3>
   <p>"Next we take PACT off the simulator, one measured step at a time. December to February: PACT on a Raspberry Pi 5 with an ESP32 radio, about ₹17,000 per drone. The target is 0.2 megabits per radio channel, because ESP-NOW measures about 214 kilobits in open air and our 48-drone fleet sends 2.5 megabits today. So delta gossip is the first thing we build. March to June: four to six drones in a netted cage, hub killed and radio cut live, zero duplicates and zero loss of separation. Then a 4 km hospital route with a partner under DGCA rules. Each feature has a number: latency-tolerant leases, because our own test drops to 28% on time at 25-second delays, and depot failover, so no parcel is lost when a depot crashes."</p></div>
 
   <div class="check" data-items='[["Why ≤ 0.2 Mbit/s per channel?","ESP-NOW measures about 214 kbit/s in open air (1 Mbit/s nominal); our 48-drone fleet sends about 2.5 Mbit/s today, so we need about 12× less per channel."],["Where does the &apos;28% on time at 25 s latency&apos; come from?","Our faults_lock stress test (Decision 27): all messages delayed 0.2–25 s; still 0 duplicates, but owners time out."],["What&apos;s the honest weakness behind &apos;depot failover&apos;?","A depot is the only writer for its own parcels, so if it crashes, its orders wait. It&apos;s a single point of failure for its parcels, not for the fleet."]]'></div>
@@ -638,29 +638,29 @@ details.chk div{padding:0 0 12px}
 
   <h2>Part 2: the findings, chart by chart</h2>
   <div class="grid2">
-    <div class="finding"><h4>Duplicates per run in a radio split</h4><div class="bars" data-bars='[["Neighbour auction",17.8,"r","17.8"],["PACT, 180 runs",0,"g","0"]]' data-max="18"></div><p>Canyon split scenario, 30 seeds. The 17.8 is the worst case; the coastal split gives 3.7.</p><div class="src">results/sweep_nofence/sweep.md</div></div>
-    <div class="finding"><h4>On-time drop when the hub dies (points)</h4><div class="bars" data-bars='[["Central hub",29.8,"r","−29.8"],["Leader vote",3.1,"","−3.1"],["PACT",0,"g","0"]]' data-max="30"></div><p>74.5 → 44.7 for central; 74.5 → 71.4 for the leader vote; 72.5 → 72.5 for PACT.</p><div class="src">results/summary.md, bench_leader</div></div>
-    <div class="finding"><h4>Claims by the cut-off side, 4 | 4 split</h4><div class="bars" data-bars='[["Leader vote",0,"r","0"],["PACT (STRICT)",8,"g","8"]]' data-max="9"></div><p>Neither side has a majority, so the leader vote never elects; PACT STRICT claims 8.0 and 7.5 per side.</p><div class="src">results/sweep_leader/sides.md</div></div>
-    <div class="finding"><h4>Frozen drone (90–120 s pause): duplicates in 60 runs</h4><div class="bars" data-bars='[["Depot lock off",12,"r","12"],["Depot lock on",0,"g","0"]]' data-max="13"></div><p>Cost: 4.4 refused sorties per run. Clock skew or delay alone: 0 duplicates either way.</p><div class="src">results/faults_lock/summary.md</div></div>
-    <div class="finding" style="grid-column:1/-1"><h4>Fleet 6 → 48 drones: whole-fleet radio (KB/s), PACT duplicates stay 0</h4><div class="bars" data-bars='[["6 drones",6.9,"","7"],["12 drones",26.7,"","27"],["24 drones",85.9,"","86"],["48 drones",315.6,"r","316"]]' data-max="320"></div><p>One map, 10 seeds, hub killed at 180 s. Messages per drone barely grow (74 → 85 per minute) but each carries more of the board. The unfenced auction meanwhile goes from 0.3 to 10.4 duplicates per run.</p><div class="src">results/scale/summary.md</div></div>
+    <div class="finding"><h3 class="h4">Duplicates per run in a radio split</h3><div class="bars" data-bars='[["Neighbour auction",17.8,"r","17.8"],["PACT, 180 runs",0,"g","0"]]' data-max="18"></div><p>Canyon split scenario, 30 seeds. The 17.8 is the worst case; the coastal split gives 3.7.</p><div class="src">results/sweep_nofence/sweep.md</div></div>
+    <div class="finding"><h3 class="h4">On-time drop when the hub dies (points)</h3><div class="bars" data-bars='[["Central hub",29.8,"r","−29.8"],["Leader vote",3.1,"","−3.1"],["PACT",0,"g","0"]]' data-max="30"></div><p>74.5 → 44.7 for central; 74.5 → 71.4 for the leader vote; 72.5 → 72.5 for PACT.</p><div class="src">results/summary.md, bench_leader</div></div>
+    <div class="finding"><h3 class="h4">Claims by the cut-off side, 4 | 4 split</h3><div class="bars" data-bars='[["Leader vote",0,"r","0"],["PACT (STRICT)",8,"g","8"]]' data-max="9"></div><p>Neither side has a majority, so the leader vote never elects; PACT STRICT claims 8.0 and 7.5 per side.</p><div class="src">results/sweep_leader/sides.md</div></div>
+    <div class="finding"><h3 class="h4">Frozen drone (90–120 s pause): duplicates in 60 runs</h3><div class="bars" data-bars='[["Depot lock off",12,"r","12"],["Depot lock on",0,"g","0"]]' data-max="13"></div><p>Cost: 4.4 refused sorties per run. Clock skew or delay alone: 0 duplicates either way.</p><div class="src">results/faults_lock/summary.md</div></div>
+    <div class="finding" style="grid-column:1/-1"><h3 class="h4">Fleet 6 → 48 drones: whole-fleet radio (KB/s), PACT duplicates stay 0</h3><div class="bars" data-bars='[["6 drones",6.9,"","7"],["12 drones",26.7,"","27"],["24 drones",85.9,"","86"],["48 drones",315.6,"r","316"]]' data-max="320"></div><p>One map, 10 seeds, hub killed at 180 s. Messages per drone barely grow (74 → 85 per minute) but each carries more of the board. The unfenced auction meanwhile goes from 0.3 to 10.4 duplicates per run.</p><div class="src">results/scale/summary.md</div></div>
   </div>
 
   <h2>How the evaluation works (so you can defend it)</h2>
   <div class="grid2">
-    <div class="card"><h4>A run</h4><p>One scenario YAML + one system + one seed, simulated for a 900 s window. Every system sees the same world, orders and faults for a given seed, so comparisons are <b>paired</b>.</p></div>
-    <div class="card"><h4>Statistics</h4><p>30 seeds per cell (pre-registered in the eval plan). Mean with a 95% percentile bootstrap confidence interval (2,000 resamples, fixed seed, so summaries are byte-reproducible).</p></div>
-    <div class="card"><h4>The headline metric</h4><p>On-time rate = jobs whose deadline fell inside the window and were delivered by it, divided by jobs whose deadline fell inside the window. Only about 4.9 jobs per run fall due on the main scenarios, so the CI is wide: 72.5% [62.0, 82.0]. Deliveries per run, 19.0 [18.1, 20.0], is tighter.</p></div>
-    <div class="card"><h4>Duplicates and zombies</h4><p>A duplicate is a second <code>delivered</code> event for the same job. A zombie pickup is a pickup by a drone after it logged zombie-stop for that job and before it re-claimed it. Both are counted from the event log, never from internal state.</p></div>
-    <div class="card"><h4>Ablations</h4><p><code>pact_fixed_lease</code> (no radio map) and <code>pact_nofence</code> (no depot lock) isolate two mechanisms on the same stack. The others planned in the eval doc (no shard leases, no charging penalty, no indirect probing) weren't run; say so if asked.</p></div>
-    <div class="card"><h4>Pre-registered hypotheses</h4><p>H1 (PACT keeps ≥ 85% of healthy on-time under hub loss): holds at 100%. H2 (≤ 0.5% duplicates): holds at 0. H3 (within 10% of central when healthy): holds on on-time; distance untested. H4 (removing fencing adds duplicates): only under stalled drones.</p></div>
+    <div class="card"><h3 class="h4">A run</h3><p>One scenario YAML + one system + one seed, simulated for a 900 s window. Every system sees the same world, orders and faults for a given seed, so comparisons are <b>paired</b>.</p></div>
+    <div class="card"><h3 class="h4">Statistics</h3><p>30 seeds per cell (pre-registered in the eval plan). Mean with a 95% percentile bootstrap confidence interval (2,000 resamples, fixed seed, so summaries are byte-reproducible).</p></div>
+    <div class="card"><h3 class="h4">The headline metric</h3><p>On-time rate = jobs whose deadline fell inside the window and were delivered by it, divided by jobs whose deadline fell inside the window. Only about 4.9 jobs per run fall due on the main scenarios, so the CI is wide: 72.5% [62.0, 82.0]. Deliveries per run, 19.0 [18.1, 20.0], is tighter.</p></div>
+    <div class="card"><h3 class="h4">Duplicates and zombies</h3><p>A duplicate is a second <code>delivered</code> event for the same job. A zombie pickup is a pickup by a drone after it logged zombie-stop for that job and before it re-claimed it. Both are counted from the event log, never from internal state.</p></div>
+    <div class="card"><h3 class="h4">Ablations</h3><p><code>pact_fixed_lease</code> (no radio map) and <code>pact_nofence</code> (no depot lock) isolate two mechanisms on the same stack. The others planned in the eval doc (no shard leases, no charging penalty, no indirect probing) weren't run; say so if asked.</p></div>
+    <div class="card"><h3 class="h4">Pre-registered hypotheses</h3><p>H1 (PACT keeps ≥ 85% of healthy on-time under hub loss): holds at 100%. H2 (≤ 0.5% duplicates): holds at 0. H3 (within 10% of central when healthy): holds on on-time; distance untested. H4 (removing fencing adds duplicates): only under stalled drones.</p></div>
   </div>
   <p>The acceptance gate AT-05 was set before the runs: PACT's drop ≤ 15% and the central fleet's drop > 40%. At 30 seeds PACT drops 0% and the central fleet exactly 40.0%: it passes by a hair. At 5 seeds it failed (34%); we published the 30-seed result rather than tune the gate (Decision 23).</p>
 
   <h2>Part 3: reports, and the limits line</h2>
   <p>The QR codes on the slide go to the code (github.com/MrNK2107/PACT), the demo video and the four reviewer reports in <code>docs/submission/</code> (Project Summary, Technical Design, Evaluation and Results, Setup and Reproduction). Note: those .docx reports still quote the older 5-seed figures.</p>
-  <div class="pinkbox"><h4>The limits printed on the slide</h4><p><b>Simulation only. Radio ~N²</b> (whole-fleet traffic grows roughly with the square of fleet size). <b>2 near-misses</b> (two canyon split runs, STRICT, seeds 31002 and 31003, each logged one loss of separation below 3 m). <b>28% on time at 25 s delay.</b></p></div>
+  <div class="pinkbox"><h3 class="h4">The limits printed on the slide</h3><p><b>Simulation only. Radio ~N²</b> (whole-fleet traffic grows roughly with the square of fleet size). <b>2 near-misses</b> (two canyon split runs, STRICT, seeds 31002 and 31003, each logged one loss of separation below 3 m). <b>28% on time at 25 s delay.</b></p></div>
 
-  <div class="say"><h4>Say it like this (about 60 seconds)</h4>
+  <div class="say"><h3 class="h4">Say it like this (about 60 seconds)</h3>
   <p>"Three parts, in your order. The research: we didn't invent auctions, leases, fencing tokens, CRDTs or failure detectors. We rebuilt them for drones that lose radio and carry physical parcels, and each row says what we had to change. We model-checked the core in TLA+."</p>
   <p>"The findings, all at 30 seeds: in a split, the unfenced auction delivers the same parcel up to 17.8 times a run, PACT zero in 180 runs. When the hub dies, the central fleet loses 30 points, a leader vote 3, PACT none. In an even split the leader vote's sides make no claims; PACT's make eight. A frozen drone causes 12 duplicates without the depot lock, none with it. And at 48 drones, still zero duplicates, but the radio grows to 316 KB/s, which is our next problem to solve."</p>
   <p>"Our limits are on the slide: simulation only, radio that grows with fleet size, two near-misses, and 28% on time at 25-second delays."</p></div>
@@ -702,7 +702,7 @@ details.chk div{padding:0 0 12px}
     <tbody id="nums"></tbody>
   </table></div>
   <div class="pinkbox">
-    <h4>Stale figures still in the repo</h4>
+    <h2 class="h4">Stale figures still in the repo</h2>
     <div class="scroll"><table style="font-size:14px"><thead><tr><th>Old</th><th>Use instead</th><th>Where the old one lives</th></tr></thead><tbody id="stale"></tbody></table></div>
     <p style="margin-top:12px">If a judge quotes 86.3% from our KPIT form: "That was 5 seeds. At 30 seeds it's 72.5% for PACT, and 74.5% for the never-failing central planner. The key result, zero drop for PACT against a 40% drop for the central fleet, holds at both."</p>
   </div>
@@ -854,7 +854,7 @@ const TOOLS=[
  ["Model checking (TLA+)","Write the protocol as a precise state machine and let a tool (TLC) explore every reachable state, checking that a property never breaks.","Trying every possible move in a small chess endgame instead of a few sample games.","PACTOwnership.tla: 2 drones, 1 parcel, 1 depot, lossy reordering network, drifting clocks. 201 M states, 0 violations; mutants fail in 9 steps.","Lamport 2002"],
  ["Determinism and seeds","Same inputs give exactly the same run: fixed time step, seeded random numbers, ordered iteration. Results come from many seeds with confidence intervals.","Replaying a recorded chess game move for move.","20 Hz fixed step, seeded generators, event-log hash identical across runs (AT-01). 30 seeds per cell, 95% bootstrap CIs, paired across systems.",""]
 ];
-$("#tools").innerHTML=TOOLS.map(t=>`<div class="tool"><div><h4>${t[0]}</h4>${t[4]?`<div class="src">${t[4]}</div>`:""}</div><div><p>${t[1]}</p><p class="cap" style="margin-bottom:6px"><b>Think of it as:</b> ${t[2]}</p><div class="use"><b>In PACT:</b> ${t[3]}</div></div></div>`).join("");
+$("#tools").innerHTML=TOOLS.map(t=>`<div class="tool"><div><h3 class="h4">${t[0]}</h3>${t[4]?`<div class="src">${t[4]}</div>`:""}</div><div><p>${t[1]}</p><p class="cap" style="margin-bottom:6px"><b>Think of it as:</b> ${t[2]}</p><div class="use"><b>In PACT:</b> ${t[3]}</div></div></div>`).join("");
 
 /* ---------- ownership timeline ---------- */
 const STEPS=[
@@ -953,7 +953,7 @@ const LIM=[
  ["Baselines are idealised","Central systems pay no radio cost; their 60 s failure detection is a constant we chose. Compare declaration → claim: 5.6 s vs 6.1–11.5 s."],
  ["Small on-time denominator","About 4.9 jobs per run fall due, so on-time CIs span 20 points. Quote deliveries too."]
 ];
-$("#limits").innerHTML=LIM.map(l=>`<div class="card"><h4>${esc(l[0])}</h4><p style="font-size:15px">${esc(l[1])}</p></div>`).join("");
+$("#limits").innerHTML=LIM.map(l=>`<div class="card"><h3 class="h4">${esc(l[0])}</h3><p style="font-size:15px">${esc(l[1])}</p></div>`).join("");
 
 /* ---------- Q&A ---------- */
 const SRC={docs:"Strategy & pitch",core:"Protocol code",eval:"Evaluation",aero:"AeroPACT"};
