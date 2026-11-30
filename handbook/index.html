@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PACT Team Handbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a handbook teammates study before facing judges
+   IDEA a medicine-box style label: plain blocks, one green, pink for warnings, red only for failure
+   PICTURE the fenced-ownership timeline (claim, silence, zombie-stop, re-open, depot hand-off), steppable
+   COLOUR white ground, black ink, emerald #00a86b leads, pale pink #ffd6e0 for cautions, red for failure
+   TYPE Schibsted Grotesk 800 display + Schibsted Grotesk text, JetBrains Mono for code
+   LAYOUT laptop: title band, then timeline full width with step text beside; phone: title, timeline, steps */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#e6f2ec);--mute:light-dark(#4d5a54,#9fb5aa);
+--line:light-dark(#d5dfda,#1d3a2e);--panel:light-dark(#f3f7f5,#0a2018);
+--green:light-dark(#00a86b,#2fd08f);--greenInk:light-dark(#00704a,#5fe0a8);--greenBg:light-dark(#00a86b,#0c5a3c);
+--pink:light-dark(#ffd6e0,#3d1d27);--pinkInk:light-dark(#7a2840,#ffc2d1);--red:light-dark(#d81f14,#ff5a4e);--onGreen:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:var(--greenInk)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+code{background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);padding:12px 14px;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:14px}
+h3{font-size:20px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px}
+.lede{font-size:18px;max-width:62ch;color:var(--mute)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:2px solid var(--ink)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+.topin{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px);max-width:1340px;margin:0 auto;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.brand b{background:var(--green);color:var(--onGreen);padding:1px 7px;border-radius:4px;margin-right:6px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
+nav.tabs a{padding:7px 10px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;white-space:nowrap}
+nav.tabs a:hover{background:var(--panel)}
+nav.tabs a.on{background:var(--ink);color:var(--bg)}
+.search{position:relative;flex:0 1 300px}
+.search input{width:100%;font:16px "Schibsted Grotesk",sans-serif;padding:8px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.results{position:absolute;left:0;top:calc(100% + 6px);width:min(560px,92vw);max-height:70vh;overflow:auto;background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:6px;box-shadow:0 8px 0 var(--line)}
+.results a{display:block;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--ink)}
+.results a:hover,.results a:focus{background:var(--panel)}
+.results small{display:block;color:var(--mute);font-size:13px}
+.results .k{font-size:12px;font-weight:700;color:var(--greenInk)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:24px;align-items:end}
+.stamp{border:2px solid var(--ink);border-radius:10px;padding:12px 16px;font-size:14px;max-width:340px}
+.stamp b{display:block;font-size:15px}
+.box{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin-top:26px}
+.fig{position:relative;min-height:360px;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.steps{background:var(--greenBg);color:var(--onGreen);padding:22px;display:flex;flex-direction:column;gap:12px}
+.steps h3{font-size:24px}
+.steps .n{font-size:14px;font-weight:700;opacity:.85}
+.steps p{font-size:16px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+button{font:600 15px "Schibsted Grotesk",sans-serif;padding:10px 16px;min-height:44px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button.solid{background:var(--onGreen);color:#00704a;border-color:var(--onGreen)}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--onGreen) 35%,transparent)}
+.dots i.on{background:var(--onGreen)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:2px solid var(--line);border-radius:12px;padding:18px}
+.card.ink{border-color:var(--ink)}
+.card .where{font-size:13px;color:var(--mute);margin-top:8px}
+.pinkbox{background:var(--pink);color:var(--pinkInk);border-radius:12px;padding:18px}
+.pinkbox h3{color:inherit}
+.say{border-left:4px solid var(--green);padding:6px 0 6px 16px;font-size:18px;max-width:75ch}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel);margin:0 4px 4px 0}
+.tag.g{background:var(--green);color:var(--onGreen)}.tag.r{background:var(--red);color:#fff}.tag.p{background:var(--pink);color:var(--pinkInk)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink)}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.old{color:var(--red);text-decoration:line-through}
+.alt{background:var(--panel)}
+.stack3{display:grid;gap:4px}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px 14px;border-radius:8px;background:var(--bg);border:2px solid var(--line)}
+.layer.safety{border-color:var(--green)}
+.layer b{font-size:15px}
+.slide{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px 0;border-top:2px solid var(--line)}
+.slide .no{font-size:44px;font-weight:800;line-height:1;color:var(--green)}
+.slide .ask{font-size:13px;color:var(--mute);font-weight:700}
+.slide h3{font-size:21px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{font:500 14px "Schibsted Grotesk",sans-serif;padding:6px 12px;min-height:36px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qa details{border-bottom:1px solid var(--line);padding:4px 0}
+.qa summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:17px;list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary .src{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--panel);color:var(--mute);height:fit-content;white-space:nowrap}
+.qa .ans{padding:0 0 14px 0;max-width:85ch}
+.qa .ans p{margin-bottom:8px}
+.qtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.qtools input{font:16px "Schibsted Grotesk",sans-serif;padding:9px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1 1 240px}
+.qtools button{color:var(--ink)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.gl div{padding:12px 14px;border:2px solid var(--line);border-radius:10px}
+.gl b{display:block;font-size:16px;margin-bottom:2px}
+.gl span{font-size:15px;color:var(--mute)}
+.doc{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px}
+.toc{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-size:14px;border-right:2px solid var(--line);padding-right:12px}
+.toc a{display:block;text-decoration:none;color:var(--ink);padding:3px 0}
+.toc a.h3{padding-left:12px;color:var(--mute)}
+.md{max-width:900px}
+.md h1{font-size:34px;margin-bottom:14px}.md h2{font-size:26px;margin:34px 0 10px;padding-top:12px;border-top:2px solid var(--ink)}.md h3{font-size:19px;margin:22px 0 8px}
+.md table{font-size:14px;margin:8px 0 16px}
+.md blockquote{margin:12px 0;background:var(--pink);color:var(--pinkInk);padding:10px 16px;border-radius:10px}
+.md li{margin-bottom:4px}
+.md :target{background:color-mix(in srgb,var(--green) 18%,transparent)}
+.docpick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.foot{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
+.reading{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.reading a{padding:16px;text-decoration:none;color:var(--ink);border-right:2px solid var(--ink)}
+.reading a:last-child{border-right:0}
+.reading a:hover{background:var(--panel)}
+.reading .t{font-size:28px;font-weight:800;color:var(--greenInk);white-space:nowrap}
+@media(max-width:900px){.box{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.doc{grid-template-columns:1fr}.toc{position:static;max-height:240px;border-right:0;border-bottom:2px solid var(--line);padding-bottom:10px}.slide{grid-template-columns:60px minmax(0,1fr)}.slide .say2{grid-column:2}.reading{grid-template-columns:1fr 1fr}.reading a:nth-child(2){border-right:0}.reading a:nth-child(-n+2){border-bottom:2px solid var(--ink)}.hero{grid-template-columns:1fr}}
+@media(max-width:600px){.grid3,.grid2{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 4px}.layer{grid-template-columns:1fr;gap:2px}.slide .no{font-size:30px}.search{flex-basis:100%}.fig{min-height:330px}}
+@media(prefers-reduced-motion:no-preference){.fig .fade{transition:opacity .35s}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="topin">
+  <a class="brand" href="#top"><b>PACT</b>Team Handbook</a>
+  <nav class="tabs" id="tabs">
+    <a href="#top" data-v="home">Overview</a>
+    <a href="#how" data-v="home">How it works</a>
+    <a href="#numbers" data-v="home">Numbers</a>
+    <a href="#deck" data-v="home">The deck</a>
+    <a href="#qa" data-v="home">Q&amp;A drill</a>
+    <a href="#glossary" data-v="home">Glossary</a>
+    <a href="#n-docs" data-v="docs">Deep dives</a>
+  </nav>
+  <div class="search"><input id="q" type="search" placeholder="Search everything (lease, QUORUM, AT-05…)" autocomplete="off" aria-label="Search the handbook"><div class="results" id="res" hidden></div></div>
+</div></header>
+
+<main id="home">
+<section class="band" id="top"><div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>PACT, explained for the team</h1>
+      <p class="lede" style="margin-top:12px">A drone fleet that shares out deliveries with no central hub, and never delivers a parcel twice when the radio splits it. If you can walk someone through the timeline below, you understand the core of the project.</p>
+    </div>
+    <div class="stamp"><b>KPIT Sparkle 2027 · Team PANGnovates</b>Saveetha Engineering College. Entry INSP27001692. Built from the repo at commit 870cb0a, 30 Nov 2026. Simulation only: nothing here has flown.</div>
+  </div>
+
+  <div class="box">
+    <div class="fig" id="fig" role="img" aria-label="Timeline of fenced ownership: drone A claims, loses radio, stops itself at 25 s, depot re-opens at 27.4 s, drone B takes the parcel"></div>
+    <div class="steps">
+      <div class="n" id="sn">Step 1 of 6</div>
+      <h3 id="st"></h3>
+      <p id="sp"></p>
+      <div class="dots" id="dots"></div>
+      <div class="ctl"><button id="prev">Back</button><button id="next" class="solid">Next step</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Pick your depth</h2>
+  <div class="reading">
+    <a href="#say"><div class="t">10 min</div>The 60-second pitch, the timeline above and the numbers to quote. Enough to stand at the booth.</a>
+    <a href="#how"><div class="t">45 min</div>All seven mechanisms, the invariants, the systems we compare against and the honest limits.</a>
+    <a href="#qa"><div class="t">2 h</div>Drill the 115 judge questions. Turn on quiz mode and answer out loud before you open each one.</a>
+    <a href="#n-core"><div class="t">Deep</div>Four full notes files with file paths, constants and line numbers, written from reading the code.</a>
+  </div>
+</div></section>
+
+<section class="band alt" id="say"><div class="wrap">
+  <h2>Say it in 60 seconds</h2>
+  <p class="say">"Delivery fleets today run from one central server. If it goes down, the fleet stops. Removing the hub is the easy part; the hard part is that it also removes the one place that knew who owns each parcel. When the radio splits the fleet, two drones can both decide to fly the same parcel.</p>
+  <p class="say">PACT gives every parcel exactly one accountable owner, even during a split. Drones auction jobs among their neighbours. Each claim carries an epoch number and a lease. A drone that loses contact stops itself before anyone may re-open its job, and the depot hands the parcel only to the newest epoch.</p>
+  <p class="say">In 30-seed simulations, killing the hub drops a central fleet from 74.5% to 44.7% on time; PACT stays at 72.5%. Across 180 split runs PACT made zero double deliveries, while the same auction without fencing made 3.7 to 17.8 per run. It runs in our TypeScript simulator and as ROS 2 with PX4 autopilots in Gazebo. It is simulation only so far; hardware is next."</p>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card ink"><h3>Three things to remember</h3><p>1. The contribution is <b>ownership under splits</b>, not the auction.<br>2. The old owner always stops <b>2.4 s before</b> the depot may re-open.<br>3. The depot is a <b>lock on a parcel</b>, not a controller.</p></div>
+    <div class="pinkbox"><h3>Never say</h3><p>"Flight-ready", "tested on drones", "beats the central planner when healthy" (it doesn't: 72.5 vs 74.5%), or the old 86.3% figure without saying it was 5 seeds.</p></div>
+    <div class="card ink"><h3>Two implementations</h3><p><b>sim3d</b>: TypeScript + Three.js, 8 maps, 35 scenarios, all the benchmarks. <b>AeroPACT</b>: ROS 2 Jazzy C++ lifecycle nodes, Gazebo Harmonic, PX4 v1.16 SITL.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>How it works: seven mechanisms</h2>
+  <p class="lede">Every drone runs the same code and only hears drones in radio range. Depots are peers that guard their own parcels and pads.</p>
+  <div class="grid3" id="mech" style="margin-top:18px"></div>
+
+  <h3 style="margin-top:36px">The layers on each drone</h3>
+  <div class="stack3" style="margin-top:10px">
+    <div class="layer"><b>Coordination</b><span>CRDT replica of the order board, gossip, auction, fenced leases, partition policy, failure detector. sim3d <code>src/p2p/</code> · AeroPACT <code>aeropact_core</code> + <code>coordinator</code> component.</span></div>
+    <div class="layer"><b>Mission</b><span>State machine that flies the approved job: to depot, pickup, drop, charge. sim3d <code>LocalAgentController.ts</code> · AeroPACT <code>flight_manager</code> (<code>FlyRoute</code> action).</span></div>
+    <div class="layer safety"><b>Safety (independent)</b><span>Separation, geofence, battery floor. Uses on-board sensing (45 m) only, works with radio off, never imports coordination code (invariant I4). AeroPACT has a build-time test that fails if it does.</span></div>
+    <div class="layer"><b>Flight adapter</b><span>sim3d kinematics; AeroPACT kinematic backend, Gazebo multicopter physics, or PX4 SITL over uXRCE-DDS.</span></div>
+  </div>
+
+  <h3 style="margin-top:36px">Invariants: the six guarantees</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>ID</th><th>Guarantee</th><th>Enforced by</th><th>Checked by</th></tr></thead>
+    <tbody id="inv"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt" id="systems"><div class="wrap">
+  <h2>What we compare against</h2>
+  <p class="lede">Every system runs the same scenario, map, workload and seed, so runs are paired. The central systems act on an ideal shared board, so they show zero radio cost; that flatters them.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>System id</th><th>What it is</th><th>What it shows</th></tr></thead>
+    <tbody id="sys"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="numbers"><div class="wrap">
+  <h2>Numbers to quote, and numbers to stop quoting</h2>
+  <p class="lede">The final deck and README use the 30-seed results (Decision 23). Older files still carry 5-seed figures. Quote the left table only.</p>
+  <div class="grid2" style="margin-top:16px;align-items:start">
+    <div class="scroll"><table>
+      <thead><tr><th>Claim</th><th>Number</th><th>Source</th></tr></thead>
+      <tbody id="nums"></tbody>
+    </table></div>
+    <div>
+      <div class="pinkbox">
+        <h3>Stale figures still in the repo</h3>
+        <div class="scroll"><table style="font-size:14px"><thead><tr><th>Old</th><th>Use</th><th>Where the old one lives</th></tr></thead><tbody id="stale"></tbody></table></div>
+        <p style="margin-top:12px;font-size:15px">If a judge quotes 86.3% from our form: "That was 5 seeds. At 30 seeds it's 72.5% for both PACT and the never-failing central planner; the key result, zero drop for PACT versus a 40% drop for the central fleet, holds at both."</p>
+      </div>
+      <div class="card ink" style="margin-top:16px">
+        <h3>Why the on-time CI is so wide</h3>
+        <p>Only about 4.9 jobs per run fall due inside the 900 s window (P3 deadlines are 1200–2400 s). Each run's rate moves in ~20-point steps, so 72.5% has CI [62.0, 82.0]. Deliveries per run (19.0 [18.1, 20.0]) is the tighter number.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:36px">Honest limits: say these before a judge finds them</h3>
+  <div class="grid3" id="limits" style="margin-top:10px"></div>
+</div></section>
+
+<section class="band alt" id="deck"><div class="wrap">
+  <h2>The deck, slide by slide</h2>
+  <p class="lede">File: <code>docs/slides/sparkle/out/INSP27001692_PANGnovates.pptx</code>, built on KPIT's template. Every slide states the KPIT question and answers it, and has its sources printed on it.</p>
+  <div id="slides" style="margin-top:12px"></div>
+</div></section>
+
+<section class="band" id="qa"><div class="wrap qa">
+  <h2>Q&amp;A drill</h2>
+  <p class="lede">115 questions a judge or teammate could ask, with answers taken from the code and docs. Quiz mode hides every answer: say yours out loud, then open it.</p>
+  <div class="qtools" style="margin-top:14px">
+    <input id="qf" type="search" placeholder="Filter questions" aria-label="Filter questions">
+    <button id="rand">Ask me one</button>
+    <button id="quiz" aria-pressed="true">Quiz mode: on</button>
+  </div>
+  <div class="chips" id="srcchips"></div>
+  <p id="qcount" style="color:var(--mute);font-size:14px"></p>
+  <div id="qlist"></div>
+</div></section>
+
+<section class="band alt" id="glossary"><div class="wrap">
+  <h2>Glossary</h2>
+  <div class="qtools" style="margin-bottom:14px"><input id="gf" type="search" placeholder="Filter terms" aria-label="Filter glossary"></div>
+  <div class="gl" id="gl"></div>
+</div></section>
+
+<section class="band" id="run"><div class="wrap">
+  <h2>Repo map and commands</h2>
+  <div class="grid2">
+    <div class="scroll"><table>
+      <thead><tr><th>Path</th><th>What lives there</th></tr></thead>
+      <tbody>
+        <tr><td><code>sim3d/src/sim</code></td><td>Engine (20 Hz fixed step), drone controller, auction, battery, pads, faults, baselines</td></tr>
+        <tr><td><code>sim3d/src/p2p</code></td><td>Per-node CRDT replica, gossip, ownership rules, partition policies, depot node, failure detector, radio map</td></tr>
+        <tr><td><code>sim3d/src/net</code></td><td>Radio model: range, loss, latency, partitions, clock drift, depot backhaul</td></tr>
+        <tr><td><code>sim3d/src/world</code>, <code>map</code>, <code>scenario</code></td><td>Seeded world generator, 8 YAML maps, 35 YAML scenarios, tiers, acceptance suite</td></tr>
+        <tr><td><code>sim3d/src/eval</code>, <code>scripts</code></td><td>Metrics from the event log, bench, sweep, scale, radiomap, faults_lock, leader, plots</td></tr>
+        <tr><td><code>sim3d/src/render</code>, <code>ui</code>, <code>app</code></td><td>3D viewer, panels, replay viewer, film mode, scripted demo</td></tr>
+        <tr><td><code>aeropact/src</code></td><td>12 colcon packages: core, agent, safety, depot, radio, px4, sim, eval, bringup, …</td></tr>
+        <tr><td><code>results/</code></td><td>Published benchmark, sweep, scale, radiomap, ablation outputs and plots</td></tr>
+        <tr><td><code>docs/</code></td><td>Problem, assumptions, approach, PRD, eval plan, DECISIONS.md (27), TLA+ model, deck, submission docs</td></tr>
+      </tbody>
+    </table></div>
+    <div>
+<pre><code># sim3d (Node 18+)
+cd sim3d && npm install
+npm run dev            # viewer at localhost:5173
+npm test               # 444 unit + property tests (~1 min)
+npm run scenarios      # 75 scenario acceptance checks (~17 min)
+npm run typecheck      # tsc --noEmit
+
+# side by side: central fleet vs PACT, hub killed at 180 s
+/?scenario=s1_hub_loss&amp;system=central_hub_loss&amp;autostart
+/?scenario=s1_hub_loss&amp;autostart
+# other URL flags: ?map= ?replay ?demo ?film
+
+# determinism check (~10 s): hash must match results.csv
+npm run bench -- --scenarios=s1_hub_loss \
+  --systems=pact,central_hub_loss --seeds=1 \
+  --recovery=0 --out=../tmp_check
+
+# AeroPACT (Ubuntu 24.04 / WSL2, ROS 2 Jazzy)
+make gz-build &amp;&amp; make gz-test
+make gz-demo           # Gazebo + RViz
+make gz-scenarios      # AT-03..AT-10, ~35 min</code></pre>
+      <p style="font-size:14px;color:var(--mute)">Careful: <code>make bench</code> without <code>--systems</code> now runs all 8 systems (960 runs), not the published 720. The exact command is in the Evaluation deep dive.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<main id="docs" hidden>
+<section class="band"><div class="wrap">
+  <h2>Deep dives</h2>
+  <p class="lede">Four notes files, written by reading the code and docs line by line. Search from the top bar jumps straight to a section.</p>
+  <div class="docpick" id="docpick" style="margin-top:14px"></div>
+  <div class="doc"><nav class="toc" id="toc" aria-label="Contents"></nav><article class="md" id="md">Loading…</article></div>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">Sources: the PACT repository (README, docs/, results/, sim3d/, aeropact/) at commit 870cb0a. Every number traces to a file named next to it or in the deep dives. Q&amp;A answers marked as reasoning in the notes go beyond what the docs state. Simulation only; not a flight-readiness claim.</div></footer>
+
+<script src="vendor/marked.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>window.marked?marked.parse(s):"<p>"+esc(s)+"</p>";
+
+/* ---------- ownership timeline ---------- */
+const STEPS=[
+ ["Drone A wins the job","At t = 0 drone A outbids its neighbours and broadcasts a CLAIM. The job's epoch goes from 0 to 1 and A holds a 20 s lease. Only drones in radio range hear it; there is no hub."],
+ ["A renews; the depot acknowledges","Every 5 s A sends a renewal in its heartbeat. A renewal only counts once the job's origin depot confirms it, so A's lease runs 20 s from its last confirmed renewal (here t = 5 s)."],
+ ["The radio splits","A is cut off from the depot (dead zone, distance or a partition). A keeps trying to renew, but nothing is confirmed. Nobody can tell whether A is dead or just unreachable."],
+ ["A stops itself: zombie-stop","At 5 + 20 = 25 s on A's own clock, its lease is gone, so A drops the job even though it heard nobody. Invariant I3: an expired owner never picks up."],
+ ["The depot re-opens at epoch 2","The depot waits longer: 20 × 1.02 + 2 = 22.4 s after the last renewal it saw, so it re-opens at 27.4 s. The 2 % and 2 s cover clock drift. The old owner has always stopped first."],
+ ["B takes over; the depot is the lock","B claims epoch 2 and flies in. The depot hands the parcel only to the newest epoch. If A turned up anyway with epoch 1, it would get TASK_TAKEN. One parcel, one owner, no double delivery."]
+];
+const fig=$("#fig");let step=0;
+const T=40;
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ const narrow=W<520,L=narrow?14:96,R=18,top=narrow?44:40,bot=40;
+ const x=t=>L+(t/T)*(W-L-R);
+ const lanes=narrow?[top+30,top+30+(H-top-bot-30)/2.2,H-bot-24]:[top+28,top+28+(H-top-bot-28)/2.1,H-bot-20];
+ const [yA,yB,yD]=[lanes[0],lanes[1],lanes[2]];
+ const show=s=>step>=s?1:0;
+ const lab=(y,t)=>narrow?`<text x="${L}" y="${y-16}" font-size="13" font-weight="700" fill="var(--mute)">${t}</text>`:`<text x="${L-12}" y="${y+5}" text-anchor="end" font-size="14" font-weight="700" fill="var(--ink)">${t}</text>`;
+ let s="";
+ // axis
+ for(let t=0;t<=T;t+=narrow?10:5){s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H-bot}" stroke="var(--line)"/><text x="${x(t)}" y="${H-bot+20}" text-anchor="middle" font-size="13" fill="var(--mute)">${t} s</text>`}
+ [yA,yB,yD].forEach(y=>s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1.5"/>`);
+ s+=lab(yA,"Drone A")+lab(yB,"Drone B")+lab(yD,"Depot");
+ // split band
+ s+=`<g class="fade" opacity="${show(2)}"><rect x="${x(5.2)}" y="${top-4}" width="${x(40)-x(5.2)}" height="${(yA+yB)/2-top+14}" fill="var(--pink)" opacity=".75"/><text x="${x(5.2)+6}" y="${top+12}" font-size="13" font-weight="700" fill="var(--pinkInk)">A cut off from depot</text></g>`;
+ // A lease bar
+ const aEnd=step>=1?25:20;
+ s+=`<rect x="${x(0)}" y="${yA-9}" width="${x(aEnd)-x(0)}" height="18" rx="4" fill="var(--green)"/><text x="${x(0)+6}" y="${yA+5}" font-size="13" font-weight="700" fill="#fff">epoch 1</text>`;
+ // renewals
+ s+=`<g class="fade" opacity="${show(1)}">`;
+ [0,5].forEach(t=>s+=`<line x1="${x(t)}" y1="${yA+10}" x2="${x(t)}" y2="${yD-8}" stroke="var(--greenInk)" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${x(t)}" cy="${yD}" r="6" fill="var(--greenInk)"/>`);
+ s+=`</g><g class="fade" opacity="${show(2)}">`;
+ [10,15,20].forEach(t=>s+=`<line x1="${x(t)}" y1="${yA+10}" x2="${x(t)}" y2="${yA+30}" stroke="var(--red)" stroke-width="2" stroke-dasharray="3 3"/><text x="${x(t)}" y="${yA+44}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--red)">×</text>`);
+ s+=`</g>`;
+ // zombie stop
+ s+=`<g class="fade" opacity="${show(3)}"><line x1="${x(25)}" x2="${x(25)}" y1="${yA-18}" y2="${yA+18}" stroke="var(--ink)" stroke-width="3"/><text x="${x(25)}" y="${yA-24}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">stops at 25 s</text></g>`;
+ // depot reopen
+ s+=`<g class="fade" opacity="${show(4)}"><line x1="${x(5)}" x2="${x(27.4)}" y1="${yD+14}" y2="${yD+14}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${x(5)}" x2="${x(5)}" y1="${yD+9}" y2="${yD+19}" stroke="var(--ink)"/><line x1="${x(27.4)}" x2="${x(27.4)}" y1="${yD+9}" y2="${yD+19}" stroke="var(--ink)"/>`
+   +`<text x="${(x(5)+x(27.4))/2}" y="${yD+30}" text-anchor="middle" font-size="13" fill="var(--ink)">${narrow?"22.4 s":"waits 20×1.02+2 = 22.4 s"}</text>`
+   +`<rect x="${x(27.4)-7}" y="${yD-7}" width="14" height="14" fill="var(--ink)" transform="rotate(45 ${x(27.4)} ${yD})"/><text x="${x(27.4)+12}" y="${yD-12}" font-size="13" font-weight="700" fill="var(--ink)">re-open, epoch 2</text>`
+   +`<rect x="${x(25)}" y="${yA-9}" width="${x(27.4)-x(25)}" height="18" fill="none" stroke="var(--ink)" stroke-dasharray="3 2"/><text x="${x(26.2)}" y="${yA+32}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">2.4 s gap</text></g>`;
+ // B
+ s+=`<g class="fade" opacity="${show(5)}"><rect x="${x(28)}" y="${yB-9}" width="${x(36)-x(28)}" height="18" rx="4" fill="var(--green)"/><text x="${x(28)+6}" y="${yB+5}" font-size="13" font-weight="700" fill="#fff">epoch 2</text>`
+   +`<line x1="${x(36)}" y1="${yB+10}" x2="${x(36)}" y2="${yD-8}" stroke="var(--greenInk)" stroke-width="2.5"/><circle cx="${x(36)}" cy="${yD}" r="9" fill="var(--greenInk)"/><path d="M${x(36)-4} ${yD} l3 3 l5 -6" stroke="#fff" stroke-width="2" fill="none"/>`
+   +`<text x="${x(36)}" y="${yB-16}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--greenInk)">parcel to B</text>`
+   +`<text x="${W-R-4}" y="${yA+58}" text-anchor="end" font-size="13" font-weight="700" fill="var(--red)">${narrow?"epoch 1 refused":"late epoch 1: TASK_TAKEN"}</text></g>`;
+ fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="font-family:'Schibsted Grotesk',sans-serif">${s}</svg>`;
+ fig.querySelectorAll("text").forEach(t=>{t.style.paintOrder="stroke";t.style.stroke="var(--bg)";t.style.strokeWidth="4px"});
+ fig.querySelectorAll('text[fill="#fff"]').forEach(t=>t.style.stroke="none");
+}
+function setStep(n){step=Math.max(0,Math.min(STEPS.length-1,n));$("#sn").textContent=`Step ${step+1} of ${STEPS.length}`;$("#st").textContent=STEPS[step][0];$("#sp").textContent=STEPS[step][1];
+ $("#dots").innerHTML=STEPS.map((_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("");$("#next").textContent=step===STEPS.length-1?"Start again":"Next step";draw()}
+$("#next").onclick=()=>setStep(step===STEPS.length-1?0:step+1);$("#prev").onclick=()=>setStep(step-1);
+const figObs=new ResizeObserver(draw);figObs.observe(fig);setStep(0);
+
+/* ---------- static content ---------- */
+const MECH=[
+ ["1. Local auction","An idle drone scores open jobs: priority ×2, distance ×1, lateness ×1.5, energy ×1, pad demand ×0.5, minus a radio-shadow term. It may bid only if the payload fits and the battery covers job + reach a pad + 20% reserve (+15% margin). It broadcasts CLAIM; a better bid wins, ties go to the lower ID. Claim window 0.85 s.","sim3d/src/sim/AgentCoordinator.ts (scoreTask)"],
+ ["2. Fenced ownership","Each claim raises the job's epoch and starts a 20 s lease, renewed every 5 s and counted only when the origin depot acknowledges it. Commit after 3 s unchallenged. After pickup, ownership is sticky (point of no return).","sim3d/src/p2p/ownership.ts, DepotNode.ts"],
+ ["3. Single writer + depot lock","Only the job's origin depot writes PICKED_UP, re-opens leases, aborts and issues replacements. At hand-off it grants only the owner of the current epoch; anyone else gets TASK_TAKEN.","ownership.ts depotPickup; DepotNode.onPickupReq"],
+ ["4. Shared board (CRDT)","Every drone and depot holds its own copy of the order board. Copies merge in any order and agree: task order by (epoch, state rank, owner, renewals). Delta gossip plus digest anti-entropy. Depots also gossip over a wired/cellular backhaul drones never use.","sim3d/src/p2p/replica.ts, gossip.ts"],
+ ["5. Partition policy","For new claims only. STRICT: only in 500 m shards whose lease holder is reachable. QUORUM (default): only if a majority of the configured roster (minus declared-failed) is reachable. OPTIMISTIC_BOUNDED: limited, never priority 1.","ownership.ts (lines ~423–488)"],
+ ["6. Evidence-based failure","Phi-accrual suspicion (5 suspect / 9 unreachable). DECLARED_FAILED needs a distress call, or 2 observers that expected to hear the drone, or silence past its endurance. Median 3.7 s to declare, 9.7 s to re-claim the parcel.","sim3d/src/p2p/failure.ts"],
+ ["7. Planned silence","A gossiped radio-shadow map (G-counter per 100 m cell) lets a drone size its lease for known dark legs: clamp(base, 1.25×dark + base/4 + 5 s, 90 s). False failovers on the canyon map fall 14.3 → 6.3 per run (−56%).","sim3d/src/p2p/radiomap.ts, Decision 22"]
+];
+$("#mech").innerHTML=MECH.map(m=>`<div class="card"><h3>${m[0]}</h3><p style="font-size:15px">${esc(m[1])}</p><div class="where mono">${esc(m[2])}</div></div>`).join("")+`<div class="card ink" style="background:var(--panel)"><h3>Plus: safety, energy, determinism</h3><p style="font-size:15px">One fixed give-way order every drone evaluates alike; on-board sensing at 45 m. Battery model with reserve and booked pads (one drone per pad). Fixed 20 Hz step, seeded RNG, ordered iteration: same seed, same event-log hash.</p></div><div class="card ink" style="background:var(--panel)"><h3>Formally checked</h3><p style="font-size:15px">TLA+ model of one parcel, one depot, two drones: 201,334,513 states, 0 violations (bounded, stopped by hand). Remove the fence or the drift margin and TLC finds a bug in 9 steps.</p><div class="where mono">docs/formal/PACTOwnership.tla</div></div>`;
+
+const INV=[
+ ["I1","No double delivery","Depot single grant + grant memory + epoch fence; single-writer rule","Event-log check in every suite run; duplicateDeliveries metric"],
+ ["I2","Epoch never decreases in any replica","Every write needs a strictly greater key; merge = max","Property tests; AT-03/09/10 sample every replica"],
+ ["I3","Expired owner never picks up (zombie-stop)","Owner lapse (20 s) shorter than observer bound (22.4 s); depot refuses stale epochs","pickup after own zombie_stop = violation; AT-04, AT-09 at 1% drift"],
+ ["I4","Safety works with network off","On-board sensing; avoidance imports nothing from p2p/net","Decision 10 tests; AeroPACT build-time import test (no explicit sim3d AT-08 check found)"],
+ ["I5","Battery reserve respected","Hard constraint in scoreTask","Tier gate on battery_depleted events"],
+ ["I6","Replicas converge after a heal","CRDT join + delta gossip + anti-entropy","AT-10: converged in 2.0–2.4 s (bound 10 s)"]
+];
+$("#inv").innerHTML=INV.map(r=>`<tr><td class="num">${r[0]}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
+
+const SYS=[
+ ["pact","Our protocol: per-node CRDT replicas, gossip, fenced leases, radio map","The system under test"],
+ ["central_full","A hub with global knowledge, same scoring, never fails","Upper bound when healthy (74.5% on time)"],
+ ["central_hub_loss","Same hub, killed at t = 180 s; drones finish, then go home","The single point of failure (→ 44.7%)"],
+ ["greedy_nearest","Each drone grabs the nearest job; no priorities or deadlines","Why scoring matters (66.5%)"],
+ ["cbba_plain","Same radio auction as PACT, no epochs, leases or depot fence","Why fencing matters: 3.7–17.8 duplicates per split run"],
+ ["leader_elect","Raft-elected dispatcher (PreVote, CheckQuorum), ideal routing in its favour","Ties on hub loss (71.4%), cut-off side makes 0 claims, 1.3–2.4× radio"],
+ ["pact_fixed_lease","PACT without the radio-shadow map","Ablation: planned silence halves false failovers"],
+ ["pact_nofence","PACT with the depot fence switched off","Ablation: identical logs normally; 12 duplicates in 60 runs with a stalled drone"]
+];
+$("#sys").innerHTML=SYS.map(r=>`<tr><td><code>${r[0]}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("");
+
+const NUMS=[
+ ["On time, hub killed at 180 s: PACT","72.5% (no drop)","results/summary.md"],
+ ["On time, central fleet: healthy → hub lost","74.5% → 44.7% (−40%)","results/summary.md"],
+ ["Deliveries per run after hub loss","PACT 19.0 vs central 7.0","results/summary.md"],
+ ["Duplicates in 180 PACT split runs","0","results/sweep/"],
+ ["Plain auction duplicates per split run","3.7–17.8","results/sweep/"],
+ ["Lost drone declared / parcel re-claimed (median)","3.7 s / 9.7 s","results/recovery.json"],
+ ["Baselines re-claim (fixed 60 s timeout we set)","66.1–71.6 s","results/recovery.json"],
+ ["False failovers, canyon map","14.3 → 6.3 per run (−56%)","results/radiomap/"],
+ ["Fleet 6 → 48: PACT duplicates","0 at every size","results/scale/"],
+ ["Messages per drone per minute","74 → 85 (77–122 across runs)","results/scale/"],
+ ["Radio per drone, 6 → 48 drones","1.2 → 6.6 KB/s","results/scale/"],
+ ["Stalled drone, fence off vs on","12 vs 0 duplicates in 60 runs","results/faults_lock/"],
+ ["Heal → replicas converge","2.0–2.4 s (bound 10 s)","AT-10"],
+ ["TLA+ states checked, violations","201,334,513, 0","docs/formal/RESULTS.md"],
+ ["sim3d tests","444 passed, 1 skipped; 75/75 scenarios","npx vitest run"],
+ ["AeroPACT tests","692 (92 skipped); 9/9 acceptance; 4/4 PX4","NIGHT_NOTES_2026-10-31"],
+ ["AeroPACT hub loss, kinematic","central 59 → 20%, PACT 70 → 67%","aeropact/results/"],
+ ["Simulator runs behind the claims","1,700+","sum of results/"],
+ ["Hub cost avoided / kit per drone","≈ ₹73,400 per year / ₹17,218","deck slides 3 and 5"]
+];
+$("#nums").innerHTML=NUMS.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td style="font-size:13px;color:var(--mute)">${esc(r[2])}</td></tr>`).join("");
+const STALE=[
+ ["86.3% → 56.8%","72.5% vs 74.5 → 44.7%","KPIT form answers, PACT_LLM_CONTEXT.md, demo.ts captions, submission .docx"],
+ ["central drops 34%; AT-05 fails","drops 40%; AT-05 passes","PACT_LLM_CONTEXT.md"],
+ ["391 / 422 tests","444 (1 skipped)","PACT_LLM_CONTEXT, README"],
+ ["I6 \"not yet\"","I6 holds (AT-10)","PACT_LLM_CONTEXT.md §4"],
+ ["canyon STRICT 88.6%","90.7% (current code)","results/sweep/sweep.md (pre radio map)"],
+ ["PX4 3/3","4/4","aeropact README"],
+ ["beacons 1 Hz","10 Hz","results/scale/summary.md"]
+];
+$("#stale").innerHTML=STALE.map(r=>`<tr><td class="old">${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join("");
+const LIM=[
+ ["Simulation only","Simplified kinematics, toy battery (accelerated 3×), disc radio with dead zones, 2.5D planning. PX4 runs as SITL. No real flights yet."],
+ ["Not better when healthy","central_full is the upper bound: 74.5 vs 72.5%. In splits cbba_plain scores higher on-time only because it flies parcels twice."],
+ ["Radio grows with fleet","Per-drone bytes 1.2 → 6.6 KB/s from 6 to 48 drones (whole fleet 7 → 316 KB/s). Delta gossip is Phase 1 work."],
+ ["Depots need a backhaul","Wired/cellular link between depots (Decision 20). Without it QUORUM never claims on spread-out maps."],
+ ["Latency hurts","With message delays up to 25 s, on-time falls to 28%. Latency-tolerant leases are on the roadmap."],
+ ["Two near-misses","Two canyon sweep runs (STRICT, seeds 31002/31003) logged one loss of separation each. Only visible in the CSVs."],
+ ["Fence rarely fires","Removing the depot lock changed nothing in 1,380 normal runs; it matters only for a stalled drone (12 → 0 duplicates). Call it defence in depth."],
+ ["TLA+ is bounded","2 drones, 1 parcel, stopped before exhausting states. Evidence, not a proof of the TypeScript."],
+ ["One drone per pad","Fleet is capped at pad count: s0_healthy asks for 12 drones and runs 6."]
+];
+$("#limits").innerHTML=LIM.map(l=>`<div class="card"><h3>${esc(l[0])}</h3><p style="font-size:15px;margin:0">${esc(l[1])}</p></div>`).join("");
+
+const SLIDES=[
+ ["1","Opening","PACT: Partition-Aware Coordination for Transport","Team PANGnovates, Saveetha Engineering College. Category: Decentralized Multi-agent Coordination for Autonomous Logistics. Guide: Dr. Karthika R N.","0:00–0:30. Who we are, the category, the team and our guide. Keep it short."],
+ ["2","What is the innovation?","Removing the hub is the easy part. It also removes who owns each parcel.","Obvious designs break: leader vote stalls the cut-off side (0 claims); auction without fencing double-delivers 3.7–17.8 per run; greedy is 66.5% on time. PACT adds: depot lock (frozen drone 12 → 0 dups), planned silence (−56% false failovers), layered ownership (0 dups in 180 split runs), peer-confirmed failure (3.7 s), TLA+ (201 M states, 0 errors).","Hook first: everyone will remove the hub; the hard part is ownership with no coordinator. Every failure mode is measured. Be honest that the depot lock never had to refuse anyone in normal runs; leases and the split rule do that work. TLA+ is bounded: 2 drones, 1 parcel."],
+ ["3","Key differentiators","Four designs, same faults. Only PACT keeps both sides of a split working.","Hub dies: central 44.7%, leader vote 71.4%, plain auction 73.1%, PACT 72.5%. Split duplicates: plain auction 3.7–17.8, PACT 0/180. 48 drones: plain auction 10.4 dups per run, PACT 0. Our price: 77–122 msgs/drone/min, still 1.3–2.4× less than a leader vote. No hub saves ≈ ₹73,400/year.","Read each row as one moment of the night. Leader vote ties on hub loss but its cut-off side makes 0 claims and it delivers 25.4 vs 31.4. Its 0 duplicates is by construction: one board both sides reach. Name the cost plainly: radio bytes grow with fleet size."],
+ ["4","Prototype / proof of concept","It runs: 1,700+ simulator runs, a ROS 2 build and PX4 SITL.","65 s video: hub killed at 0:19, 12 drones same seed, central 7 delivered vs PACT 18. Split 3 | 3: both sides work, 0 dups. AeroPACT kinematic: central 59 → 20%, PACT 70 → 67%, 45/45 runs hold every invariant. PX4 SITL: 4 autopilots, 6/6 delivered. Tests: 444 + 75/75; 692 + 9/9 + 4/4.","Each moment of the slide 2 story is its own seeded scenario. AeroPACT runs the full ROS 2 graph (6 drones, 5 seeds). In PX4 SITL a motor cut is declared failed before the job is re-offered. Say the limit: no real flights yet."],
+ ["5","Future plans","Next: from simulator to real drones, each step with a number to hit.","Dec 2026–Feb 2027 hardware-in-loop on Pi 5 + ESP32 (≤ 0.2 Mbit/s per channel). Mar–Jun 2027 indoor flights, 4–6 drones, netted cage. Jul–Dec 2027 outdoor pilot: 4 km hospital route, 200 deliveries, partner, DGCA rules. Kit ₹17,218 per drone.","ESP-NOW is 1 Mbit/s nominal, ~214 kbit/s measured open air; 48 drones send ~2.5 Mbit/s today, so delta gossip and channel splitting are Phase 1. Latency-tolerant leases answer our own finding (28% on time at 25 s delay)."],
+ ["6","Technical details and reports","Proven research, rebuilt for drones, tested in 1,700+ seeded runs.","Auctions (Choi 2009), leases (Gray & Cheriton 1989), fencing tokens (Kleppmann 2017), CRDTs (Shapiro 2011), phi-accrual (Hayashibara 2004), TLA+ (Lamport 2002). Findings: split dups 17.8 vs 0; hub-loss drop central −29.8 pts, leader −3.1, PACT 0; 4|4 split claims leader 0, PACT STRICT 8.","The speaker notes are the best how-it-works crib: bids every 2 s; claim = epoch + 20 s lease renewed every 5 s; owner stops at lease end; depot re-opens after lease × 1.02 + 2 s; parcel only to newest epoch; safety never imports coordination code."]
+];
+$("#slides").innerHTML=SLIDES.map(s=>`<div class="slide"><div class="no">${s[0]}</div><div><div class="ask">KPIT asks: ${esc(s[1])}</div><h3>${esc(s[2])}</h3><p style="font-size:15px">${esc(s[3])}</p></div><div class="say2"><div class="ask">What to say</div><p style="font-size:15px">${esc(s[4])}</p></div></div>`).join("")+`<p style="margin-top:12px;color:var(--mute);font-size:14px">Slide 7 is KPIT's closing template. Slide rules from commit 870cb0a: no middle dots, em or en dashes, or daggers on slides.</p>`;
+
+/* ---------- data-driven parts ---------- */
+const SRC={docs:"Strategy & pitch",core:"Protocol code",eval:"Evaluation",aero:"AeroPACT"};
+let QA=[],GL=[],srcOn="all",quiz=true;
+function renderQA(){
+ const f=$("#qf").value.trim().toLowerCase();
+ const list=QA.filter(x=>(srcOn==="all"||x.src===srcOn)&&(!f||(x.q+" "+x.a).toLowerCase().includes(f)));
+ $("#qcount").textContent=`${list.length} of ${QA.length} questions`;
+ $("#qlist").innerHTML=list.map(x=>`<details id="q-${x.i}" ${quiz?"":"open"}><summary><span class="src">${SRC[x.src]}</span><span>${esc(x.q)}</span></summary><div class="ans">${md(x.a)}</div></details>`).join("");
+}
+$("#srcchips").innerHTML=[["all","All"],...Object.entries(SRC)].map(([k,v])=>`<button class="chip ${k==="all"?"on":""}" data-k="${k}">${v}</button>`).join("");
+$("#srcchips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;srcOn=b.dataset.k;[...$("#srcchips").children].forEach(c=>c.classList.toggle("on",c===b));renderQA()};
+$("#qf").oninput=renderQA;
+$("#quiz").onclick=()=>{quiz=!quiz;$("#quiz").textContent="Quiz mode: "+(quiz?"on":"off");$("#quiz").setAttribute("aria-pressed",quiz);renderQA()};
+$("#rand").onclick=()=>{const d=[...document.querySelectorAll("#qlist details")];if(!d.length)return;d.forEach(x=>x.open=false);const p=d[Math.floor(Math.random()*d.length)];p.scrollIntoView({block:"center"});p.querySelector("summary").focus();p.style.background="var(--panel)";setTimeout(()=>p.style.background="",1600)};
+function renderGL(){const f=$("#gf").value.trim().toLowerCase();$("#gl").innerHTML=GL.filter(g=>!f||(g.t+" "+g.d).toLowerCase().includes(f)).map(g=>`<div><b>${md(g.t).replace(/<\/?p>/g,"")}</b><span>${md(g.d).replace(/<\/?p>/g,"")}</span></div>`).join("")}
+$("#gf").oninput=renderGL;
+
+/* ---------- deep dives ---------- */
+const DOCS=[["docs","Strategy, design & pitch"],["core","sim3d protocol code"],["eval","Evaluation & results"],["aero","AeroPACT (ROS 2)"]];
+const HTML={},INDEX=[];let curDoc=null;
+$("#docpick").innerHTML=DOCS.map(([k,v])=>`<a class="chip" href="#n-${k}" data-k="${k}" style="text-decoration:none">${v}</a>`).join("");
+function prep(k,text){
+ const div=document.createElement("div");div.innerHTML=md(text);
+ let n=0,cur=null;
+ [...div.children].forEach(el=>{
+  if(/^H[1-3]$/.test(el.tagName)){el.id=`n-${k}-${++n}`;cur={doc:k,id:el.id,h:el.textContent,lvl:el.tagName,t:""};INDEX.push(cur)}
+  else if(cur)cur.t+=" "+el.textContent;
+  if(el.tagName==="TABLE"){const w=document.createElement("div");w.className="scroll";el.replaceWith(w);w.appendChild(el)}
+ });
+ HTML[k]=div;
+}
+function showDoc(k,anchor){
+ if(!HTML[k]){$("#md").textContent="Loading…";return}
+ if(curDoc!==k){$("#md").replaceChildren(HTML[k]);curDoc=k;
+  $("#toc").innerHTML=INDEX.filter(x=>x.doc===k&&x.lvl!=="H1").map(x=>`<a class="${x.lvl==="H3"?"h3":""}" href="#${x.id}">${esc(x.h)}</a>`).join("")}
+ [...$("#docpick").children].forEach(c=>c.classList.toggle("on",c.dataset.k===k));
+ const t=anchor&&document.getElementById(anchor);
+ if(t)t.scrollIntoView();else window.scrollTo(0,0);
+}
+
+/* ---------- routing ---------- */
+function route(){
+ const h=location.hash.slice(1)||"top";
+ const m=h.match(/^n-(docs|core|eval|aero)(?:-\d+)?$/);
+ $("#home").hidden=!!m;$("#docs").hidden=!m;
+ document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",m?a.dataset.v==="docs":a.getAttribute("href")==="#"+h));
+ if(m)showDoc(m[1],h.includes("-",2)&&/\d$/.test(h)?h:null);
+ else{const t=document.getElementById(h);if(t&&h!=="top")t.scrollIntoView();else if(h==="top")window.scrollTo(0,0);if(h.startsWith("q-")){const d=document.getElementById(h);if(d)d.open=true}}
+}
+addEventListener("hashchange",route);
+
+/* ---------- global search ---------- */
+function search(){
+ const f=$("#q").value.trim().toLowerCase(),r=$("#res");
+ if(f.length<2){r.hidden=true;return}
+ const words=f.split(/\s+/);const hit=s=>{s=s.toLowerCase();return words.every(w=>s.includes(w))};
+ const out=[];
+ QA.forEach(x=>{if(hit(x.q+" "+x.a))out.push([x.q.toLowerCase().includes(words[0])?3:1,`<a href="#q-${x.i}" data-q="1"><span class="k">Q&amp;A · ${SRC[x.src]}</span>${esc(x.q)}</a>`])});
+ GL.forEach(g=>{if(hit(g.t+" "+g.d))out.push([g.t.toLowerCase().includes(words[0])?4:1,`<a href="#glossary"><span class="k">Glossary</span>${esc(g.t.replace(/\*/g,""))}<small>${esc(g.d.replace(/\*/g,"").slice(0,120))}</small></a>`])});
+ INDEX.forEach(x=>{if(hit(x.h+" "+x.t)){const i=x.t.toLowerCase().indexOf(words[0]);const snip=i<0?x.t.slice(0,110):x.t.slice(Math.max(0,i-40),i+90);out.push([x.h.toLowerCase().includes(words[0])?3:2,`<a href="#${x.id}"><span class="k">Deep dive · ${DOCS.find(d=>d[0]===x.doc)[1]}</span>${esc(x.h)}<small>…${esc(snip.trim())}…</small></a>`])}});
+ out.sort((a,b)=>b[0]-a[0]);
+ r.innerHTML=out.length?out.slice(0,40).map(o=>o[1]).join(""):`<div style="padding:10px">Nothing matches "${esc(f)}". Try a shorter word.</div>`;r.hidden=false;
+}
+$("#q").oninput=search;
+$("#q").onkeydown=e=>{if(e.key==="Escape"){$("#res").hidden=true;$("#q").blur()}if(e.key==="Enter"){const a=$("#res a");if(a){location.hash=a.getAttribute("href");$("#res").hidden=true}}};
+$("#res").onclick=e=>{const a=e.target.closest("a");if(!a)return;$("#res").hidden=true;if(a.dataset.q){$("#qf").value="";srcOn="all";[...$("#srcchips").children].forEach(c=>c.classList.toggle("on",c.dataset.k==="all"));renderQA();setTimeout(()=>{const d=document.querySelector(a.getAttribute("href"));if(d){d.open=true;d.scrollIntoView({block:"start"})}},0)}};
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("#res").hidden=true});
+
+/* ---------- load ---------- */
+Promise.all([fetch("data.json").then(r=>r.json()),...DOCS.map(([k])=>fetch(`notes/${k}.md`).then(r=>r.text()).then(t=>prep(k,t)))])
+ .then(([d])=>{QA=d.qa.map((x,i)=>({...x,i}));GL=d.glossary;renderQA();renderGL();route()})
+ .catch(()=>{$("#qlist").innerHTML=`<p class="pinkbox">The question bank could not load. Reload the page; if it persists, the files data.json and notes/ are missing from this publish.</p>`;route()});
+route();
+}
+</script>
+</body>
+</html>
