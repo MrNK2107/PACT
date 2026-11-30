@@ -185,6 +185,15 @@ details.chk div{padding:0 0 12px}
 @media(max-width:760px){.grid3,.grid2,.asks{grid-template-columns:1fr}.tool{grid-template-columns:1fr;gap:4px}.doc{grid-template-columns:1fr}.toc{position:static;max-height:220px;border-right:0;border-bottom:2px solid var(--line);padding-bottom:10px}.timeline5{grid-template-columns:1fr 1fr}.timeline5 div:nth-child(2){border-right:0}.timeline5 div:nth-child(-n+2){border-bottom:2px solid var(--ink)}.brow{grid-template-columns:110px minmax(0,1fr) 56px;font-size:14px}.layer{grid-template-columns:1fr;gap:2px}.search{flex-basis:auto}.topin{flex-wrap:wrap}.search{order:3;flex:1 1 100%}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:330px}.pager a{max-width:100%}}
 @media(prefers-reduced-motion:no-preference){.fig .fade{transition:opacity .35s}}
+.runsheet td:nth-child(2){white-space:nowrap}
+h2 .tm{font-size:15px;font-weight:700;color:var(--mute);margin-left:8px}
+.scr{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.scr .slideimg{margin:16px 0 0;position:sticky;top:16px}
+.scr .say{margin-top:16px}
+.cue{display:inline-block;font-size:13px;font-weight:700;color:var(--greenInk);background:var(--greenBg2,transparent);border:1.5px solid var(--green);border-radius:6px;padding:0 6px;margin-right:2px;line-height:1.5}
+.say .bridge{border-top:1px dashed var(--line);padding-top:10px;font-style:italic}
+.lived{border-left:4px solid var(--ink);background:var(--panel);border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0;font-size:16px}
+@media (max-width:900px){.scr{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -212,7 +221,7 @@ details.chk div{padding:0 0 12px}
   <div class="grid3">
     <div class="card ink"><h3 class="h4">Part 1: Get oriented</h3><p>The problem KPIT posed, then the dozen distributed-systems ideas the rest depends on, each explained from zero. About 50 minutes.</p></div>
     <div class="card ink" style="background:var(--panel)"><h3 class="h4">Part 2: The deck, slide by slide</h3><p>One chapter per submitted slide: the slide itself, the ideas behind every claim on it, the evidence and its source file, where it lives in code, what to say, and the questions it invites. About 2½ hours.</p></div>
-    <div class="card ink"><h3 class="h4">Part 3: Defend it</h3><p>Honest limits, numbers to quote and to avoid, the 115-question drill with quiz mode, glossary, how to run it, and four full deep-dive notes.</p></div>
+    <div class="card ink"><h3 class="h4">Part 3: Present it, then defend it</h3><p>Chapter 9 is the full stage script: words, cues, hand-overs and the questions that follow.</p><p>Honest limits, numbers to quote and to avoid, the 115-question drill with quiz mode, glossary, how to run it, and four full deep-dive notes.</p></div>
   </div>
   <p class="note">Tick off each chapter with the button at its end; your progress shows in the sidebar (it is saved in this browser only). Every chapter ends with a self-check. If you can't answer it, re-read before moving on.</p>
 
@@ -232,9 +241,9 @@ details.chk div{padding:0 0 12px}
   <h2>Four rules whenever you talk about PACT</h2>
   <div class="grid2">
     <div class="card"><h3 class="h4">1. Simulation only</h3><p>Never say flight-ready, tested on drones or deployed. Say "simulation and PX4 software-in-the-loop; hardware is next".</p></div>
-    <div class="card"><h3 class="h4">2. Quote the 30-seed numbers</h3><p>72.5% on time for PACT; central fleet 74.5% → 44.7%. The older 86.3% figure was a lucky 5-seed sample (Decision 23). Chapter 10 lists every stale number.</p></div>
+    <div class="card"><h3 class="h4">2. Quote the 30-seed numbers</h3><p>72.5% on time for PACT; central fleet 74.5% → 44.7%. The older 86.3% figure was a lucky 5-seed sample (Decision 23). Chapter 11 lists every stale number.</p></div>
     <div class="card"><h3 class="h4">3. The auction is not the novelty</h3><p>Decentralised auctions exist since 2009. Our contribution is <b>ownership when the radio splits</b>. Lead with that.</p></div>
-    <div class="card"><h3 class="h4">4. Say the limits before they're found</h3><p>A judge trusts a team that volunteers where it loses. Chapter 9 lists them; each slide chapter repeats the ones that slide touches.</p></div>
+    <div class="card"><h3 class="h4">4. Say the limits before they're found</h3><p>A judge trusts a team that volunteers where it loses. Chapter 10 lists them; each slide chapter repeats the ones that slide touches.</p></div>
   </div>
 </section>
 
@@ -669,9 +678,166 @@ details.chk div{padding:0 0 12px}
   <div class="related" data-qa="19,64,65,66,68,74,75,76,80,81,83,84,85,87,37"></div>
 </section>
 
-<!-- ===================================================== 9 LIMITS -->
+<!-- ===================================================== 9 SCRIPT -->
+<section class="chapter" id="c-script" data-title="The presentation script" data-part="Present it" hidden>
+  <div class="kicker">Chapter 9 · about 8 minutes on stage · rehearse it 3 times</div>
+  <h1>The presentation script, slide by slide</h1>
+  <p class="lede" style="margin-top:12px">The words to say, where to point, when to click and how to hand over to the next slide. It follows the order a judge expects (problem → idea → proof it's different → proof it runs → plan → evidence) so each slide answers the question the last one raised.</p>
+
+  <h2>Run sheet</h2>
+  <div class="scroll"><table class="runsheet">
+    <thead><tr><th>Slide</th><th>Time</th><th>Its one job</th><th>The number that must land</th><th>Hand over with</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Opening</td><td class="num">0:00–0:30</td><td>Who we are, plus the question</td><td>none</td><td>"…who owns the parcel?"</td></tr>
+      <tr><td>2 · Innovation</td><td class="num">0:30–2:30</td><td>The hidden problem and our answer</td><td><b>0 duplicates in 180 split runs</b></td><td>"…on the same faults?"</td></tr>
+      <tr><td>3 · Differentiators</td><td class="num">2:30–4:00</td><td>Same faults, four designs</td><td><b>74.5 → 44.7 %</b> vs <b>72.5 → 72.5 %</b></td><td>"Let me show you it running."</td></tr>
+      <tr><td>4 · Prototype</td><td class="num">4:00–5:45</td><td>It runs, twice</td><td><b>7 vs 18 delivered</b></td><td>"…how we get it into the air."</td></tr>
+      <tr><td>5 · Future plans</td><td class="num">5:45–6:45</td><td>Dated steps, each with a target</td><td><b>≤ 0.2 Mbit/s per channel</b></td><td>"…what we measured."</td></tr>
+      <tr><td>6 · Technical</td><td class="num">6:45–8:00</td><td>Research, findings, limits</td><td><b>17.8 vs 0</b>, and the limits</td><td>"To sum up…"</td></tr>
+      <tr><td>7 · Ending slide</td><td class="num">8:00–8:20</td><td>One-sentence close</td><td>none</td><td>"…your questions."</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">Shorter slot? Say only the <b>bold</b> sentences in each script. They make a complete 4-minute talk with the same flow. Longer slot? Add the "proof you lived it" boxes; each is about 20 seconds.</p>
+
+  <h2>Before you walk in</h2>
+  <div class="grid3">
+    <div class="card"><h3 class="h4">Have open</h3><ul><li>The deck, on slide 1, presenter view</li><li>The demo video tested <i>on that laptop</i>, with sound off</li><li>A backup tab: <code>sim3d</code> running <code>?scenario=s1_hub_loss</code> (chapter 14)</li><li>The workflow poster (end of this chapter), for "how does it work end to end?"</li></ul></div>
+    <div class="card"><h3 class="h4">The stance</h3><p>You are not selling. You're reporting an investigation: <i>we built it, we broke it, here's what we found</i>. Say "we measured" instead of "it is". Say a limit before you're asked. Judges trust the team that knows where its work loses.</p></div>
+    <div class="card"><h3 class="h4">Three rules</h3><ul><li>Simulation and PX4 SITL only. Never "flight-ready".</li><li>Quote the 30-seed numbers (72.5 %, 74.5 → 44.7 %), never the old 86.3 %.</li><li>The auction isn't the novelty. Ownership when the radio splits is.</li></ul></div>
+  </div>
+  <p class="note">How to read the scripts below: <span class="cue">[like this]</span> is a stage direction (point, click, pause), not something to say. <b>Bold</b> lines are the short version. The <span class="cue">↪</span> line at the end of each slide is the hand-over sentence: say it <i>before</i> you click, so the next slide arrives as the answer.</p>
+
+  <!-- ---------------- SLIDE 1 ---------------- -->
+  <h2>Slide 1 · Opening <span class="tm">0:00–0:30</span></h2>
+  <div class="scr">
+    <div class="slideimg"><img src="slides/slide1.jpg" alt="Slide 1: title slide" loading="lazy"></div>
+    <div class="say">
+      <p><span class="cue">[stand still, look at the judges, not the screen]</span></p>
+      <p><b>"Good morning. We're team PANGnovates from Saveetha Engineering College, guided by Dr. Karthika R N. Our entry is PACT, Partition-Aware Coordination for Transport, in the decentralised multi-agent coordination category."</b></p>
+      <p>"I'm [name], [role]. With me are [names and roles from the slide]."</p>
+      <p><b>"PACT started from one question, and I'll ask it now because the next slide is our answer: when the radio between delivery drones breaks, who owns the parcel?"</b> <span class="cue">[pause one beat]</span></p>
+      <p class="bridge"><span class="cue">↪</span> "Most people answer that by removing the hub. Here's why that's only the beginning." <span class="cue">[click]</span></p>
+    </div>
+  </div>
+  <div class="lived"><b>Why open with a question:</b> KPIT's brief is about losing the "brain". Asking <i>who owns the parcel</i> tells the judge in ten seconds that you went one level deeper than the brief. Everything after this answers that question.</div>
+
+  <!-- ---------------- SLIDE 2 ---------------- -->
+  <h2>Slide 2 · The innovation <span class="tm">0:30–2:30</span></h2>
+  <div class="scr">
+    <div class="slideimg"><img src="slides/slide2.jpg" alt="Slide 2: the innovation" loading="lazy"></div>
+    <div class="say">
+      <p><span class="cue">[point to the headline]</span> <b>"KPIT asked what's innovative and why it's best suited. Our answer is the headline: removing the hub is the easy part. It also removes who owns each parcel."</b></p>
+      <p>"Every team in this category will remove the central hub; we did that in our first weeks too. What we found, once we started breaking our own simulator, is that the hub was doing a second job nobody writes down. It was the one place that knew who owns each parcel. <b>Take it away, and the moment the radio splits the fleet, behind a building, a hill or a storm, two drones on two sides can both decide to fly the same parcel.</b> Both are acting correctly on what they know. That's called split-brain, and that's the problem PACT solves."</p>
+      <p><span class="cue">[point to the city picture, callout by callout]</span> "This picture holds the four ideas. Drones bid only against the neighbours they can hear. A radio shadow is planned for, not mistaken for a crash. The old hub tower is dark, and nothing depends on it. And the depot acts as a lock: it hands a parcel only to the newest claim."</p>
+      <p><span class="cue">[point to the pink box, bottom left]</span> <b>"We didn't assume the obvious alternatives fail; we built each one and measured it."</b> "Elect a new leader: the cut-off side can't win a majority vote, so it makes zero claims. An auction without fencing keeps working, but delivers the same parcel twice, 3.7 to 17.8 times per run. Greedy nearest-job ignores priorities and deadlines: 66.5 % on time."</p>
+      <p><span class="cue">[sweep down the right column]</span> "So PACT adds five things. <b>Every claim carries a number, an epoch, and a 20-second lease. A drone that loses contact stops itself before anyone is allowed to reopen its job, and the depot hands the parcel only to the newest number. Zero duplicate deliveries in 180 split runs.</b> Leases are sized from a radio-shadow map the drones build together, so flying through a known dead zone isn't mistaken for a crash: 56 % fewer false failovers. A drone is declared lost only when peers who <i>should</i> hear it agree: 3.7 seconds, median. And we model-checked the ownership core in TLA+: 201 million states, zero errors, in a bounded model."</p>
+      <p class="bridge"><span class="cue">↪</span> "That's the idea. The fair question is how it compares with what others would build, on the same faults." <span class="cue">[click]</span></p>
+    </div>
+  </div>
+  <div class="lived"><b>Proof you lived it (drop in after the five mechanisms, ~25 s):</b> "One honest detail. The depot lock almost never fires. In 1,380 normal runs, switching it off changed nothing; the logs were identical. We didn't want to keep a feature we couldn't justify, so we went looking for the fault that needs it. Clock skew ten times our margin didn't break us. Twenty-five-second message delays didn't. A drone whose computer freezes for 90 seconds did: it wakes up still believing it owns a parcel another drone has already collected. Twelve duplicates in 60 runs without the lock, zero with it."</div>
+  <div class="lived"><b>Second one, if a judge leans in on safety:</b> "Our first rule let any drone reopen a job whose lease looked expired. In randomised tests it broke ownership 673 times in 2,000 trials, because a drone that missed one renewal would reopen under a live owner. So now only the parcel's own depot may reopen it, and that version has never broken."</div>
+
+  <!-- ---------------- SLIDE 3 ---------------- -->
+  <h2>Slide 3 · Key differentiators <span class="tm">2:30–4:00</span></h2>
+  <div class="scr">
+    <div class="slideimg"><img src="slides/slide3.jpg" alt="Slide 3: comparison table" loading="lazy"></div>
+    <div class="say">
+      <p><b>"Four designs, the same maps, the same faults, the same seeds."</b> "Every system sees the same orders and the same failures, so the comparison is paired. Read each row as a moment in one bad night."</p>
+      <p><span class="cue">[row 1]</span> <b>"The hub dies. The central fleet falls from 74.5 % on time to 44.7 %; its drones finish what they hold and go home. PACT stays at 72.5 %."</b> "But honestly, the leader vote and the auction survive this too, so this row alone doesn't make us special."</p>
+      <p><span class="cue">[rows 2 and 3]</span> <b>"The radio splits, and this is where the designs separate."</b> "The leader vote, which we built Raft-style and gave every advantage, ideal routing and one shared board, can't elect on the cut-off side, so that side makes zero claims. The unfenced auction keeps both sides working and pays in duplicates. <b>PACT keeps both sides working with zero duplicates in 180 runs.</b>"</p>
+      <p><span class="cue">[row 5]</span> "And scale: at 48 drones, with no split at all, the unfenced auction double-delivers 10.4 times per run just from crowding. PACT: zero."</p>
+      <p><span class="cue">[last row, then THE PRICE WE PAY]</span> <b>"Every design pays for something. We pay in radio traffic:</b> 77 to 122 messages per drone per minute, with bytes that grow with fleet size. That's still 1.3 to 2.4 times less than the leader vote. For an operator, there's no hub server to run: about ₹73,400 a year."</p>
+      <p>"And one thing we chose to show rather than hide: when nothing fails, a perfect central planner is slightly better than us, 74.5 against 72.5, inside the error bars. We win when things break, and in logistics things break."</p>
+      <p class="bridge"><span class="cue">↪</span> "A table is one thing. Let me show you it running." <span class="cue">[click]</span></p>
+    </div>
+  </div>
+  <div class="lived"><b>Proof you lived it:</b> "We also built the leader-vote competitor ourselves, because 'just elect a new hub' is the first thing anyone suggests. It took real work to make it fair: ideal routing, and the same scoring as ours. It ties us when the hub dies. It loses in a split, because a minority can't win an election. That's not an opinion; it's the 0 in that cell."</div>
+
+  <!-- ---------------- SLIDE 4 ---------------- -->
+  <h2>Slide 4 · Prototype <span class="tm">4:00–5:45</span></h2>
+  <div class="scr">
+    <div class="slideimg"><img src="slides/slide4.jpg" alt="Slide 4: prototype" loading="lazy"></div>
+    <div class="say">
+      <p><span class="cue">[before playing]</span> <b>"Left is a central hub, right is PACT: the same city, the same seed, the same orders, 12 drones."</b> <span class="cue">[click to play; talk over it]</span></p>
+      <p><span class="cue">[0:19]</span> "There, the hub is killed. Watch the left: drones finish their current job and stop taking new work."</p>
+      <p><span class="cue">[0:29]</span> "Right side: nothing changes, because nothing there depended on the hub."</p>
+      <p><span class="cue">[0:40]</span> "Now a separate run: the radio splits six drones into two groups of three. Both groups keep delivering. Zero duplicates."</p>
+      <p><span class="cue">[video ends]</span> <b>"By the end, the central fleet delivered 7, PACT 18."</b> "To be precise, the hub loss and the split are two separate seeded runs, not one continuous night."</p>
+      <p><b>"We didn't stop at one simulator; we built the protocol twice."</b> "sim3d is our experiment engine. It's deterministic: the same seed gives the same hash of the event log every time, which is how we ran over 1,700 experiments anyone can reproduce. AeroPACT is the same protocol as real robotics software: ROS 2, one container per drone acting as its companion computer, Gazebo physics, PX4 autopilots in the loop, and signed radio frames."</p>
+      <p><span class="cue">[point to the AeroPACT box]</span> "There, when the hub dies, the central planner falls from 59 to 20 % on time; <b>PACT goes from 70 to 67, and all 45 runs held every invariant.</b> With four PX4 autopilots, six of six parcels delivered, and a motor cut is declared failed before its job is re-offered."</p>
+      <p><span class="cue">[point to the bottom strip]</span> "444 tests and 75 of 75 scenarios in the simulator, 692 checks in AeroPACT. <b>And the limit, in red on our own slide: no real flights yet.</b>"</p>
+      <p class="bridge"><span class="cue">↪</span> "So it works in software. The question is how we get it into the air." <span class="cue">[click]</span></p>
+    </div>
+  </div>
+  <div class="lived"><b>Proof you lived it:</b> "Building it twice was deliberate. Wherever two implementations disagree, one of them has a bug or an unstated assumption. Every difference between our two builds is written down in a decision log: 27 decisions in the simulator, 33 in AeroPACT. For example, AeroPACT counts depots in its majority, so a split of three drones plus a depot on each side has no majority on either side."</div>
+  <div class="lived"><b>If the video won't play:</b> don't fight it. "Let me describe what you'd see," then say the four cue lines from memory and move on. If there's time, show the live backup tab.</div>
+
+  <!-- ---------------- SLIDE 5 ---------------- -->
+  <h2>Slide 5 · Future plans <span class="tm">5:45–6:45</span></h2>
+  <div class="scr">
+    <div class="slideimg"><img src="slides/slide5.jpg" alt="Slide 5: future plans" loading="lazy"></div>
+    <div class="say">
+      <p><b>"Next, we take PACT off the simulator one measured step at a time, and each step has a number to hit."</b></p>
+      <p><span class="cue">[timeline, left to right]</span> "December to February: PACT on a Raspberry Pi 5 with an ESP32 radio, about ₹17,000 per drone. <b>The target is 0.2 megabits per radio channel.</b> That's because ESP-NOW measures about 214 kilobits in open air, and our 48-drone fleet sends about 2.5 megabits today. So delta gossip, sending only what changed, is the first thing we build. March to June: four to six drones in a netted cage, with the hub killed and the radio cut live. <b>Target: zero duplicates and zero loss of separation.</b> Then a 4-kilometre hospital or campus route with a partner, under DGCA rules, for 200 deliveries."</p>
+      <p><span class="cue">[features, right]</span> "Each feature on the right is a weakness we found ourselves. Latency-tolerant leases, because our own stress test drops to 28 % on time when messages take 25 seconds. And depot failover: today a depot is the only one who decides about its own parcels, so if it crashes, those parcels wait. It isn't a single point of failure for the fleet, but it is for its own shelf, and we'd rather fix it than hide it."</p>
+      <p class="bridge"><span class="cue">↪</span> "Last slide: what this is built on, and what we measured." <span class="cue">[click]</span></p>
+    </div>
+  </div>
+  <div class="lived"><b>Why this lands:</b> every target is derived from a measurement you already showed (2.5 Mbit/s from the scale run, 28 % from the delay test). Say "because" before each target; that word shows the roadmap comes from data, not wishes.</div>
+
+  <!-- ---------------- SLIDE 6 ---------------- -->
+  <h2>Slide 6 · Technical details and reports <span class="tm">6:45–8:00</span></h2>
+  <div class="scr">
+    <div class="slideimg"><img src="slides/slide6.jpg" alt="Slide 6: technical details" loading="lazy"></div>
+    <div class="say">
+      <p><span class="cue">[part 1, research]</span> <b>"We didn't invent auctions, leases, fencing tokens, CRDTs or failure detectors.</b> We rebuilt them for drones that lose radio and carry physical parcels." "The leases run on each drone's own drifting clock, so the owner always gives up before anyone else may reopen. The 'fencing token' guards a physical hand-off instead of a database. And failure votes come only from drones that should have been in range. We model-checked the core in TLA+, and it even caught a bug in our own model, 13 steps deep, which we fixed."</p>
+      <p><span class="cue">[part 2, findings, chart by chart]</span> <b>"All at 30 seeds.</b> In a split, the unfenced auction delivers the same parcel up to 17.8 times a run; PACT, zero in 180 runs. When the hub dies, the central fleet loses 30 points, a leader vote 3, PACT none. In an even four-four split, the leader vote's sides make no claims; PACT's make eight. A frozen drone causes 12 duplicates without the depot lock and none with it. And at 48 drones, still zero duplicates, but the radio grows to 316 kilobytes a second, which is the next problem we solve."</p>
+      <p>"About how we measured: our pass mark, central loses more than 40 %, PACT at most 15 %, was fixed before any runs. At five seeds it actually failed. <b>We didn't move the pass mark; we ran 30 seeds per cell and published that.</b> It passes, with the central fleet at exactly 40.0 %."</p>
+      <p><span class="cue">[part 3, limits line, read it out]</span> <b>"And our limits, printed on the slide: simulation only; radio that grows with fleet size; two near-misses in split runs; and 28 % on time at 25-second delays."</b> "The QR codes give you the code, the video and four reports. Every number we've said can be re-run from a seed."</p>
+      <p class="bridge"><span class="cue">↪</span> <span class="cue">[click to the ending slide]</span></p>
+    </div>
+  </div>
+  <div class="lived"><b>Proof you lived it:</b> "An early draft of ours quoted 86 % on time. It came from a lucky five-seed sample, so we dropped it. And our first failure detector falsely declared 69 to 172 healthy drones dead per run, because silence in a radio shadow looks like a crash. Letting only drones that <i>should</i> hear a drone vote took that to zero."</div>
+
+  <!-- ---------------- ENDING ---------------- -->
+  <h2>Slide 7 · Ending slide <span class="tm">8:00–8:20</span></h2>
+  <div class="say">
+    <p><b>"To sum up: removing the hub is easy. Keeping exactly one owner for every parcel while the radio is split is the real problem, and that's what PACT does.</b> Zero duplicates in all 180 split runs, no loss when the hub dies, and our limits written on our own slides. Everything is open, with seeds. Thank you, we'd love your questions."</p>
+    <p><span class="cue">[stop talking; don't fill the silence]</span></p>
+  </div>
+
+  <!-- ---------------- Q&A ---------------- -->
+  <h2>Questions they'll ask next, in the order they usually come</h2>
+  <p>Answer in three beats: <b>the answer in one line → the evidence → the limit</b>. Then stop.</p>
+  <div class="chain">
+    <div class="st"><div class="dot d">1</div><div><h3 class="h4">"Isn't the depot just a small central controller?"</h3><p>"No. It never decides who does a job; the drones do that by auction. It rules on three things for parcels on its own shelf only: hand over, reopen after a lease expires, and replace a lost parcel. That needs exactly one writer, or the copies can't merge safely. Without it, the unfenced auction makes up to 17.8 duplicates per run. And if a depot goes down, only its waiting parcels stop. They're physically inside it anyway, and the rest of the fleet carries on." <i>Limit:</i> "We haven't yet measured killing a depot's software node; depot failover is a Phase 1 target."</p></div></div>
+    <div class="st"><div class="dot d">2</div><div><h3 class="h4">"How does a drone even know the tasks exist?"</h3><p>"The origin depot writes the order into its own copy of the board, and gossip spreads it hop by hop every second, plus a depot-to-depot backhaul. Each drone keeps its own copy and decides from that alone. The 3D view reads a merged log for us, but no drone ever reads it." (Show the workflow poster below.)</p></div></div>
+    <div class="st"><div class="dot d">3</div><div><h3 class="h4">"Why not just elect a new leader?"</h3><p>"We built that and measured it. It survives hub loss, 71.4 %, but a split side without a majority can't elect, so it makes zero claims, and it uses 1.3 to 2.4 times our radio."</p></div></div>
+    <div class="st"><div class="dot d">4</div><div><h3 class="h4">"Isn't this just CBBA?"</h3><p>"The auction is CBBA-style, and we say so on slide 6. What's new is ownership under a partition: epochs, asymmetric leases on drifting clocks, the depot fence and evidence-based failure. Plain CBBA is our 'auction, no fence' column, with 3.7 to 17.8 duplicates."</p></div></div>
+    <div class="st"><div class="dot d">5</div><div><h3 class="h4">"What if the radio never heals?"</h3><p>"Work already owned always finishes. For new claims the operator picks a policy: STRICT and QUORUM may pause a side that can't prove it's safe; OPTIMISTIC allows one non-urgent claim at a time. All three gave zero duplicates."</p></div></div>
+    <div class="st"><div class="dot d">6</div><div><h3 class="h4">"Why is on-time only 72.5 %?"</h3><p>"The scenario is deliberately tight. Only about five jobs per run fall due inside the window, so the interval is wide, 62 to 82. A perfect central planner gets 74.5 on the same orders. Deliveries per run, 19.0, is the steadier number."</p></div></div>
+    <div class="st"><div class="dot d">7</div><div><h3 class="h4">"You had two near-misses. Is it unsafe?"</h3><p>"Two canyon split runs each logged one moment closer than 3 m. We print that on the slide instead of hiding it in a CSV. Separation is a separate safety layer that never imports coordination code, and tightening it is part of the indoor-flight phase."</p></div></div>
+    <div class="st"><div class="dot d">8</div><div><h3 class="h4">"What did <i>you</i> personally build?"</h3><p>Each team member prepares this before the day: <b>one file you wrote, one bug you hit, one number you produced</b>. For example: "I wrote the depot pickup check in <code>DepotNode.ts</code>; I found that our first reopen rule broke in 673 of 2,000 trials; I ran the 180 split runs." Say it in the first person and keep it to 20 seconds.</p></div></div>
+  </div>
+
+  <h2>Backup visual: the whole workflow on one page</h2>
+  <p>For "walk me through it end to end": order → depot → gossip → bid → lease → fly → pickup grant → deliver → home, with every number from the code. Click to open full size.</p>
+  <div class="slideimg"><img src="media/workflow.jpg" alt="PACT end-to-end workflow poster: from order arrival through gossip, bidding, leases, flight, pickup, delivery and return" loading="lazy"></div>
+
+  <h2>How to sound like a team that stuck with it</h2>
+  <div class="grid2">
+    <div class="card"><h3 class="h4">Talk in findings, not features</h3><p>"We found", "we measured", "we were wrong about" carry more weight than "PACT has". Every slide above has one finding that changed the design. Use at least three of them.</p></div>
+    <div class="card"><h3 class="h4">Name the dead ends</h3><p>The any-observer reopen rule (673 of 2,000), the false failure detector (69–172 per run), the lucky 86 %, the lock that looked useless. Dead ends prove the hours.</p></div>
+    <div class="card"><h3 class="h4">Volunteer the limits</h3><p>Say the limits line on slide 6 slowly. Then a judge's hardest question has already been answered by you.</p></div>
+    <div class="card"><h3 class="h4">Know where it lives</h3><p>When you can say "that's in <code>ownership.ts</code>" or "that's Decision 27", the judge knows you didn't just read the slide. Chapters 3–8 give the file for every claim.</p></div>
+  </div>
+
+  <div class="check" data-items='[["Say the hand-over sentence from slide 2 to slide 3, and from slide 3 to slide 4.","&quot;That&apos;s the idea. The fair question is how it compares with what others would build, on the same faults.&quot; / &quot;A table is one thing. Let me show you it running.&quot;"],["Which numbers must land on slides 2, 3 and 4?","0 duplicates in 180 split runs; 74.5 → 44.7 % (central) vs 72.5 → 72.5 % (PACT); 7 vs 18 delivered in the demo."],["Give one &apos;proof you lived it&apos; story in under 25 seconds.","e.g. the depot lock: identical logs in 1,380 normal runs, so we hunted for the fault that needs it; a frozen drone gave 12 duplicates without it, 0 with it."],["Read the limits line from slide 6.","Simulation only; radio grows with fleet size (~N²); two near-misses in split runs; 28 % on time at 25-second delays."],["Answer &apos;isn&apos;t the depot a small central controller?&apos; in three beats.","Answer: no, it never assigns work; it only rules on hand-over, reopen and replace for its own shelf. Evidence: without one writer, up to 17.8 duplicates per run. Limit: depot node failure not yet measured; failover is Phase 1."]]'></div>
+</section>
+
+<!-- ===================================================== 10 LIMITS -->
 <section class="chapter" id="c-limits" data-title="Honest limits and gotchas" data-part="Defend it" hidden>
-  <div class="kicker">Chapter 9 · 15 minutes</div>
+  <div class="kicker">Chapter 10 · 15 minutes</div>
   <h1>Honest limits, and things a careful reviewer will find</h1>
   <p class="lede" style="margin-top:12px">Say these before a judge finds them. A team that knows its weak spots is more credible than one that claims none.</p>
   <h2>Limits of the project</h2>
@@ -694,7 +860,7 @@ details.chk div{padding:0 0 12px}
 
 <!-- ===================================================== 10 NUMBERS -->
 <section class="chapter" id="c-numbers" data-title="Numbers to quote" data-part="Defend it" hidden>
-  <div class="kicker">Chapter 10 · 10 minutes</div>
+  <div class="kicker">Chapter 11 · 10 minutes</div>
   <h1>Numbers to quote, and numbers to stop quoting</h1>
   <p class="lede" style="margin-top:12px">The deck and README use the 30-seed results (Decision 23). Older files in the repo still carry 5-seed figures.</p>
   <div class="scroll"><table>
@@ -710,7 +876,7 @@ details.chk div{padding:0 0 12px}
 
 <!-- ===================================================== 11 QA -->
 <section class="chapter qa" id="c-qa" data-title="Q&amp;A drill (115)" data-part="Defend it" hidden>
-  <div class="kicker">Chapter 11 · as long as you like</div>
+  <div class="kicker">Chapter 12 · as long as you like</div>
   <h1>Q&amp;A drill</h1>
   <p class="lede" style="margin-top:12px">115 questions a judge or teammate could ask, answered from the code and docs. Quiz mode hides every answer: say yours out loud, then open it. Each slide chapter already showed the questions it invites; this is the full bank.</p>
   <div class="qtools" style="margin-top:14px">
@@ -726,7 +892,7 @@ details.chk div{padding:0 0 12px}
 
 <!-- ===================================================== 12 GLOSSARY -->
 <section class="chapter" id="c-glossary" data-title="Glossary" data-part="Defend it" hidden>
-  <div class="kicker">Chapter 12 · reference</div>
+  <div class="kicker">Chapter 13 · reference</div>
   <h1>Glossary</h1>
   <div class="qtools" style="margin:14px 0"><input id="gf" type="search" placeholder="Filter terms" aria-label="Filter glossary"></div>
   <div class="gl" id="gl"></div>
@@ -734,7 +900,7 @@ details.chk div{padding:0 0 12px}
 
 <!-- ===================================================== 13 RUN -->
 <section class="chapter" id="c-run" data-title="Run it yourself" data-part="Defend it" hidden>
-  <div class="kicker">Chapter 13 · 20 minutes, hands on</div>
+  <div class="kicker">Chapter 14 · 20 minutes, hands on</div>
   <h1>Run it yourself</h1>
   <p class="lede" style="margin-top:12px">Nothing makes you more confident in front of a judge than having watched the hub die on your own laptop.</p>
   <h2>sim3d (any OS, Node 18+)</h2>
@@ -786,7 +952,7 @@ make -C aeropact px4-toolchain &amp;&amp; make gz-build &amp;&amp; make gz-scena
 
 <!-- ===================================================== 14 DEEP DIVES -->
 <section class="chapter" id="c-deep" data-title="Deep dives" data-part="Defend it" hidden>
-  <div class="kicker">Chapter 14 · reference, about 4,000 lines</div>
+  <div class="kicker">Chapter 15 · reference, about 4,000 lines</div>
   <h1>Deep dives</h1>
   <p class="lede" style="margin-top:12px">Four notes files written by reading the code and docs line by line, with file paths, constants and line numbers. Search from the top bar jumps straight into them.</p>
   <div class="chips" id="docpick"></div>
