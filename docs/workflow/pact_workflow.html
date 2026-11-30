@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PACT end-to-end workflow</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16202c; --muted:#4f5b68; --line:#d7dde4; --bg:#f6f4ef; --card:#ffffff;
+  --eng:#6b7785; --eng-t:#eef0f3;
+  --dep:#c9821f; --dep-t:#fbf0de;
+  --rad:#13946a; --rad-t:#e2f5ee;
+  --dro:#2366c4; --dro-t:#e4eefb;
+  --bad:#c93b3b; --bad-t:#fbe6e6;
+  --ok:#13946a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:2400px;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Segoe UI,sans-serif;padding:48px 56px 40px}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:12.5px}
+h1{font-size:46px;font-weight:800;letter-spacing:-.02em}
+.sub{font-size:19px;color:var(--muted);margin-top:6px;max-width:1700px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1.5px solid}
+.chip.eng{color:#454f5a;background:var(--eng-t);border-color:var(--eng)}
+.chip.dep{color:#7d4c0c;background:var(--dep-t);border-color:var(--dep)}
+.chip.rad{color:#0b5e43;background:var(--rad-t);border-color:var(--rad)}
+.chip.dro{color:#1a4f97;background:var(--dro-t);border-color:var(--dro)}
+.chip.bad{color:#9c2626;background:var(--bad-t);border-color:var(--bad)}
+
+/* journey strip */
+.journey{margin:30px 0 8px;background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:18px 22px 14px}
+.journey svg{display:block;width:100%;height:auto}
+
+.phase{display:flex;align-items:baseline;gap:16px;margin:34px 0 14px}
+.phase .tag{font-size:13px;font-weight:800;letter-spacing:.12em;color:#fff;background:var(--ink);padding:5px 12px;border-radius:6px}
+.phase h2{font-size:26px;font-weight:800}
+.phase p{color:var(--muted);font-size:16px}
+
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:34px}
+.card{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:18px 20px 16px;display:flex;flex-direction:column}
+.card.arrow::after{content:"";position:absolute;right:-30px;top:50%;width:26px;height:26px;transform:translateY(-50%);
+  background:no-repeat center/26px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h15M13 6l6 6-6 6' fill='none' stroke='%2316202c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff}
+.card h3{font-size:20px;font-weight:800;line-height:1.15}
+.who{margin:2px 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.plain{font-size:15.5px;font-weight:600;color:var(--ink);background:#f3f1ec;border-radius:8px;padding:7px 10px;margin-bottom:10px}
+ul{list-style:none}
+li{position:relative;padding-left:16px;margin:4px 0;font-size:14.5px}
+li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+li.ok::before{background:var(--ok)} li.no::before{background:var(--bad)}
+.sub-l{margin-left:16px}
+.box{border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14.5px}
+.box.dep{background:var(--dep-t);border:1.5px solid var(--dep)}
+.box.dro{background:var(--dro-t);border:1.5px solid var(--dro)}
+.box.rad{background:var(--rad-t);border:1.5px solid var(--rad)}
+.box.bad{background:var(--bad-t);border:1.5px solid var(--bad)}
+.box b{font-weight:800}
+.formula{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;background:#16202c;color:#fff;border-radius:8px;padding:9px 11px;margin:8px 0;line-height:1.55}
+.formula .k{color:#ffc96b}
+.ref{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted)}
+.ref code{color:var(--muted)}
+.e .num{background:var(--eng)} .d .num{background:var(--dep)} .r .num{background:var(--rad)} .b .num{background:var(--dro)}
+.e{border-top:8px solid var(--eng)} .d{border-top:8px solid var(--dep)} .r{border-top:8px solid var(--rad)} .b{border-top:8px solid var(--dro)}
+.loop{color:var(--bad);font-weight:700}
+
+.bottom{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:34px;margin-top:8px}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:18px 22px}
+.panel h3{font-size:21px;font-weight:800;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td:first-child{white-space:nowrap}
+.foot{display:flex;justify-content:space-between;margin-top:26px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div>
+    <h1>PACT, end to end: one parcel from order to drone back home</h1>
+    <p class="sub">No central controller. Every drone and every depot keeps its own copy of the task board, shares it over the radio, and decides for itself. Depots only rule on parcels sitting on their own shelf.</p>
+  </div>
+  <div class="legend">
+    <span class="chip eng">Environment</span>
+    <span class="chip dep">Depot</span>
+    <span class="chip rad">Radio / gossip</span>
+    <span class="chip dro">Drone</span>
+    <span class="chip bad">Failure path</span>
+  </div>
+</div>
+
+<!-- ================= JOURNEY STRIP ================= -->
+<div class="journey">
+<svg viewBox="0 0 2260 250" font-family="Inter,Segoe UI,sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16202c"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c93b3b"/></marker>
+  </defs>
+  <!-- task state lane -->
+  <text x="0" y="22" font-size="13" font-weight="800" fill="#5b6876" letter-spacing="1.5">TASK STATE (in every replica)</text>
+  <g font-size="14" font-weight="800" text-anchor="middle">
+    <rect x="60" y="36" width="200" height="40" rx="20" fill="#eef0f3" stroke="#6b7785" stroke-width="2"/><text x="160" y="61" fill="#16202c">UNASSIGNED · e0</text>
+    <rect x="560" y="36" width="190" height="40" rx="20" fill="#e4eefb" stroke="#2366c4" stroke-width="2"/><text x="655" y="61" fill="#16202c">CLAIMED · e+1</text>
+    <rect x="800" y="36" width="190" height="40" rx="20" fill="#e4eefb" stroke="#2366c4" stroke-width="2"/><text x="895" y="61" fill="#16202c">COMMITTED</text>
+    <rect x="1200" y="36" width="200" height="40" rx="20" fill="#fbf0de" stroke="#c9821f" stroke-width="2"/><text x="1300" y="61" fill="#16202c">PICKED_UP</text>
+    <rect x="1630" y="36" width="200" height="40" rx="20" fill="#e2f5ee" stroke="#13946a" stroke-width="2"/><text x="1730" y="61" fill="#16202c">DELIVERED</text>
+    <rect x="1880" y="36" width="170" height="40" rx="20" fill="#fbe6e6" stroke="#c93b3b" stroke-width="2"/><text x="1965" y="61" fill="#16202c">ABORTED</text>
+  </g>
+  <g stroke="#16202c" stroke-width="2.2" fill="none" marker-end="url(#ah)">
+    <path d="M262 56H556"/><path d="M752 56H796"/><path d="M992 56H1196"/><path d="M1402 56H1626"/>
+  </g>
+  <path d="M640 36 C 600 20, 290 20, 245 38" stroke="#c93b3b" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#ahr)"/>
+  <text x="445" y="11" font-size="12.5" fill="#c93b3b" font-weight="700" text-anchor="middle">lease expired: depot re-opens (epoch+1)</text>
+  <path d="M1300 78 C 1340 110, 1900 110, 1955 80" stroke="#c93b3b" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#ahr)"/>
+  <text x="1630" y="118" font-size="12.5" fill="#c93b3b" font-weight="700" text-anchor="middle">carrier declared failed: depot aborts + orders 1 replacement</text>
+
+  <!-- where the parcel is lane -->
+  <text x="0" y="150" font-size="13" font-weight="800" fill="#5b6876" letter-spacing="1.5">WHAT HAPPENS</text>
+  <g font-size="14" font-weight="700" text-anchor="middle" fill="#16202c">
+    <!-- 9 stations -->
+    <g transform="translate(70,160)"><rect width="160" height="70" rx="12" fill="#eef0f3" stroke="#6b7785" stroke-width="2"/><text x="80" y="30">① Order</text><text x="80" y="52" font-weight="500" font-size="12.5">customer, drop point</text></g>
+    <g transform="translate(305,160)"><rect width="160" height="70" rx="12" fill="#fbf0de" stroke="#c9821f" stroke-width="2"/><text x="80" y="30">② Depot intake</text><text x="80" y="52" font-weight="500" font-size="12.5">writes the record</text></g>
+    <g transform="translate(540,160)"><rect width="160" height="70" rx="12" fill="#e2f5ee" stroke="#13946a" stroke-width="2"/><text x="80" y="30">③ Gossip</text><text x="80" y="52" font-weight="500" font-size="12.5">hop by hop, ~1 s</text></g>
+    <g transform="translate(775,160)"><rect width="160" height="70" rx="12" fill="#e4eefb" stroke="#2366c4" stroke-width="2"/><text x="80" y="30">④⑤ Filter + score</text><text x="80" y="52" font-weight="500" font-size="12.5">each drone alone</text></g>
+    <g transform="translate(1010,160)"><rect width="160" height="70" rx="12" fill="#e4eefb" stroke="#2366c4" stroke-width="2"/><text x="80" y="30">⑥⑦ Auction + lease</text><text x="80" y="52" font-weight="500" font-size="12.5">lowest cost wins</text></g>
+    <g transform="translate(1245,160)"><rect width="160" height="70" rx="12" fill="#e4eefb" stroke="#2366c4" stroke-width="2"/><text x="80" y="30">⑧ Fly to bay</text><text x="80" y="52" font-weight="500" font-size="12.5">A* + avoidance</text></g>
+    <g transform="translate(1480,160)"><rect width="160" height="70" rx="12" fill="#fbf0de" stroke="#c9821f" stroke-width="2"/><text x="80" y="30">⑨ Pickup grant</text><text x="80" y="52" font-weight="500" font-size="12.5">depot says yes once</text></g>
+    <g transform="translate(1715,160)"><rect width="160" height="70" rx="12" fill="#e4eefb" stroke="#2366c4" stroke-width="2"/><text x="80" y="30">⑩ Deliver</text><text x="80" y="52" font-weight="500" font-size="12.5">anywhere on the map</text></g>
+    <g transform="translate(1950,160)"><rect width="200" height="70" rx="12" fill="#e4eefb" stroke="#2366c4" stroke-width="2"/><text x="100" y="30">⑪ Next job or home</text><text x="100" y="52" font-weight="500" font-size="12.5">charge, then bid again</text></g>
+  </g>
+  <g stroke="#16202c" stroke-width="2.2" fill="none" marker-end="url(#ah)">
+    <path d="M232 195H301"/><path d="M467 195H536"/><path d="M702 195H771"/><path d="M937 195H1006"/><path d="M1172 195H1241"/><path d="M1407 195H1476"/><path d="M1642 195H1711"/><path d="M1877 195H1946"/>
+  </g>
+  <path d="M2050 232 C 2050 250, 860 250, 855 234" stroke="#2366c4" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+</svg>
+</div>
+
+<!-- ================= PHASE A ================= -->
+<div class="phase"><span class="tag">PHASE A</span><h2>An order appears and everyone hears about it</h2><p>No one is told to do the job. The news just spreads.</p></div>
+<div class="row">
+  <div class="card e arrow">
+    <div class="top"><div class="num">1</div><h3>The order arrives</h3></div>
+    <div class="who"><span class="chip eng">Environment</span></div>
+    <div class="plain">A customer order appears for a drop point somewhere in the city.</div>
+    <ul>
+      <li>Random arrivals (Poisson), <b>2.5 orders / min</b> by default, plus scripted orders and urgent bursts</li>
+      <li>Drop point drawn from <b>demand clusters</b> (homes, clinics, shops…)</li>
+      <li>Priority mix <b>P1 10 % · P2 30 % · P3 60 %</b></li>
+      <li>Deadline <b>P1 4–8 min · P2 10–20 · P3 20–40</b></li>
+      <li>Parcel weight: log-normal, capped at the drone's payload</li>
+      <li><b>Origin depot</b>: the drop's own catchment depot 85 % of the time, any depot 15 % (cross-town)</li>
+      <li>Seeded RNG: same seed → exactly the same orders every run</li>
+    </ul>
+    <div class="ref"><code>sim/WorkloadGenerator.ts</code></div>
+  </div>
+
+  <div class="card d arrow">
+    <div class="top"><div class="num">2</div><h3>Intake at the origin depot</h3></div>
+    <div class="who"><span class="chip dep">Depot</span></div>
+    <div class="plain">The depot where the parcel physically sits writes it into its own copy of the board.</div>
+    <div class="formula">TaskRecord {<br>&nbsp;task_id, <span class="k">state</span>: UNASSIGNED,<br>&nbsp;<span class="k">epoch</span>: 0, <span class="k">owner</span>: null, renew: 0,<br>&nbsp;priority, deadline, weight_kg,<br>&nbsp;pickup: depot hand-off bay,<br>&nbsp;drop, <span class="k">shard</span>: 500 m hex cell,<br>&nbsp;origin_depot }</div>
+    <ul>
+      <li><b>Only depots create tasks.</b> Drones never invent work.</li>
+      <li>P1 (urgent) orders are pushed on the radio immediately</li>
+      <li>The simulator also copies every write into a read-only <b>ledger</b> for the 3D viewer and stats. No drone ever reads it.</li>
+    </ul>
+    <div class="ref"><code>p2p/DepotNode.ts</code> · <code>world/Shards.ts</code></div>
+  </div>
+
+  <div class="card r arrow">
+    <div class="top"><div class="num">3</div><h3>Gossip spreads it</h3></div>
+    <div class="who"><span class="chip rad">Radio</span><span class="chip dep">Depot</span><span class="chip dro">Drone</span></div>
+    <div class="plain">The news travels from node to node, like a rumour.</div>
+    <ul>
+      <li><code>GOSSIP_DELTA</code>: every ~1 s each node broadcasts what changed (adaptive 1–4 s; instant for claims, pickups and P1)</li>
+      <li>Reaches <b>every node in radio range</b> (1.5 km default, 50–800 ms latency, packet loss)</li>
+      <li>Receivers <b>relay it on</b>, so it crosses the city hop by hop</li>
+      <li><code>GOSSIP_DIGEST</code> every 5 rounds: "here is what I have", peers send back what's missing</li>
+      <li>Depot ↔ depot <b>backhaul</b> link (10–40 ms) joins distant groups. It only carries data and never decides anything.</li>
+      <li>Each node <b>merges</b> into its own replica (a CRDT: order of arrival doesn't matter)</li>
+    </ul>
+    <div class="ref"><code>p2p/gossip.ts</code> · <code>p2p/replica.ts</code> · <code>net/Network.ts</code></div>
+  </div>
+
+  <div class="card">
+    <div class="top"><div class="num" style="background:var(--ink)">?</div><h3>So who can see the task?</h3></div>
+    <div class="box rad"><b>Every drone the radio mesh reaches</b>, in its own copy. No distance filter on <i>seeing</i>.</div>
+    <div class="box bad"><b>Radio split?</b> Each side only sees the tasks from its own side until the radio heals. Then digests sync both sides in 2–4 s.</div>
+    <div class="box dep"><b>Depots</b> see their own tasks first, everything else by gossip.</div>
+    <div class="box dro" style="background:#f3f1ec;border-color:var(--muted)"><b>The 3D viewer</b> reads the simulator's ledger (all writes merged). That's an observer for us, not part of the fleet.</div>
+    <div class="ref"><code>sim/SimulationEngine.ts</code> (ledger, onWrite)</div>
+  </div>
+</div>
+
+<!-- ================= PHASE B ================= -->
+<div class="phase"><span class="tag">PHASE B</span><h2>The drones decide among themselves who takes it</h2><p>Every idle drone runs the same rules on its own copy. The radio auction settles ties.</p></div>
+<div class="row">
+  <div class="card b arrow">
+    <div class="top"><div class="num">4</div><h3>Am I allowed to bid?</h3></div>
+    <div class="who"><span class="chip dro">Drone</span></div>
+    <div class="plain">Each drone filters its own copy. Nobody hands it a list.</div>
+    <p style="font-size:14.5px;margin-bottom:4px"><code>ReplicaBoard.open()</code> keeps a task only if:</p>
+    <ul>
+      <li class="ok">state is <b>UNASSIGNED</b></li>
+      <li class="ok">its <b>origin depot was heard in the last 3 s</b> (it must grant the pickup and confirm the lease)</li>
+      <li class="ok">the <b>partition policy</b> allows a new claim:</li>
+    </ul>
+    <div class="box dro">
+      <b>QUORUM</b> (default): I can reach more than half the fleet<br>
+      <b>STRICT</b>: the task's shard lease is held by a drone I can reach<br>
+      <b>OPTIMISTIC_BOUNDED</b>: quorum, or at most 1 non-urgent claim without it
+    </div>
+    <ul><li>Only <b>new claims</b> are checked. Work already owned is never stopped by this.</li></ul>
+    <div class="ref"><code>p2p/ReplicaBoard.ts</code> · <code>p2p/ownership.ts</code></div>
+  </div>
+
+  <div class="card b arrow">
+    <div class="top"><div class="num">5</div><h3>Score every open task</h3></div>
+    <div class="who"><span class="chip dro">Drone</span><span class="mono" style="color:var(--muted);align-self:center">every 0.3 s while idle</span></div>
+    <div class="plain">"How good is this job for me, right now?"</div>
+    <p style="font-size:14.5px"><b>Hard limits</b> (fail one → skip the task):</p>
+    <ul>
+      <li class="no">parcel weight ≤ my payload</li>
+      <li class="no">pickup and drop outside active no-fly zones</li>
+      <li class="no">battery ≥ energy for <b>me → bay → drop → home pad</b> (wind-aware) <b>+ 20 % reserve</b></li>
+    </ul>
+    <div class="formula"><span class="k">score</span> = 2·(4 − priority)<br>&nbsp;− 1.0·distance km − 1.5·late min<br>&nbsp;− 1.0·energy − 0.5·charger crowding<br>&nbsp;− radio dead-time on the route</div>
+    <ul>
+      <li>Pick the best task that no neighbour is already bidding on</li>
+      <li>Distance is a <b>penalty, not a cut-off</b>: an urgent far job can still win</li>
+    </ul>
+    <div class="ref"><code>sim/AgentCoordinator.ts</code> scoreTask · chooseTask</div>
+  </div>
+
+  <div class="card b arrow">
+    <div class="top"><div class="num">6</div><h3>Radio auction</h3></div>
+    <div class="who"><span class="chip dro">Drone</span><span class="chip rad">Radio</span><span class="chip dro">Drone</span></div>
+    <div class="plain">Shout your bid, listen briefly, the cheapest bid wins.</div>
+    <ul>
+      <li>Broadcast <code>CLAIM { task, cost = −score }</code></li>
+      <li>Listen for the <b>claim window</b> (≥ 0.5 s, stretched to cover radio latency)</li>
+      <li><b>Lower cost wins</b>; a tie goes to the lower drone id</li>
+      <li>Outbid → back off ~0.25 s and choose another task</li>
+      <li>Winner writes <b>CLAIMED</b> (epoch + 1, owner = me, lease 20 s) and gossips it at once</li>
+    </ul>
+    <div class="box bad"><b>Two winners in a radio split?</b> When the sides merge, the record with the lower owner id wins; the other drone sees it lost and drops the job <i>before</i> pickup.</div>
+    <div class="ref"><code>sim/LocalAgentController.ts</code> doClaiming · <code>P2PNode.claim</code></div>
+  </div>
+
+  <div class="card b">
+    <div class="top"><div class="num">7</div><h3>Hold the lease</h3></div>
+    <div class="who"><span class="chip dro">Drone</span><span class="chip dep">Origin depot</span></div>
+    <div class="plain">Ownership is rented, not given. Keep paying or lose it.</div>
+    <ul>
+      <li>After 3 s: CLAIMED → <b>COMMITTED</b></li>
+      <li><b>Renew every 5 s</b>; the origin depot confirms each renewal in its status (<code>acks</code>)</li>
+      <li>No confirmation for 20 s → the drone <b>stops by itself</b> (zombie-stop)</li>
+      <li>The depot re-opens only after <b>20 × 1.02 + 2 = 22.4 s</b> → UNASSIGNED, epoch + 1 → <span class="loop">back to step 3</span></li>
+    </ul>
+    <div class="box dep"><b>Why it's safe:</b> the owner always gives up before anyone can re-open, even with 2 % clock drift. Never two owners at once (invariant I3).</div>
+    <div class="ref"><code>p2p/ownership.ts</code> · <code>OwnerLeaseTracker</code></div>
+  </div>
+</div>
+
+<!-- ================= PHASE C ================= -->
+<div class="phase"><span class="tag">PHASE C</span><h2>Fly, pick up, deliver, come back</h2><p>Navigation and safety run on the drone alone. They never wait for the network.</p></div>
+<div class="row">
+  <div class="card b arrow">
+    <div class="top"><div class="num">8</div><h3>Fly to the depot bay</h3></div>
+    <div class="who"><span class="chip dro">Drone</span></div>
+    <div class="plain">Plan a route once, then dodge things every 50 ms.</div>
+    <div class="box dro"><b>Plan</b> (PathPlanner): climb → cruise found by <b>A*</b> on a 2.5 m occupancy grid → descend. Altitude layers <b>28 / 37 / 46 / 55 m</b>; climbs a layer if blocked. Avoids buildings, hills, no-fly zones.</div>
+    <div class="box dro"><b>Fly</b> at 11 m/s. <code>HEARTBEAT</code> 10× per second gives neighbours' positions. Predict closest approach, keep <b>10 m separation</b>, yield by a priority order every drone computes the same way, push away from no-fly edges.</div>
+    <ul><li>The safety layer never imports coordination or network code (I4)</li></ul>
+    <div class="ref"><code>sim/PathPlanner.ts</code> · <code>computeAvoidance</code></div>
+  </div>
+
+  <div class="card d arrow">
+    <div class="top"><div class="num">9</div><h3>Pickup: the depot decides</h3></div>
+    <div class="who"><span class="chip dro">Drone</span><span class="chip dep">Origin depot</span></div>
+    <div class="plain">"Is this parcel really mine?" The depot answers once.</div>
+    <ul>
+      <li>Land at the bay, load 2 s, send <code>PICKUP_REQ</code> (unicast, carries the drone's record)</li>
+      <li>Depot merges it and grants <b>only the owner of the current epoch</b>:</li>
+    </ul>
+    <div class="box dep"><code>PICKUP_GRANT</code> → depot writes <b>PICKED_UP</b><br><code>TASK_TAKEN</code> → drone drops the job, backs off 1 s</div>
+    <ul>
+      <li>No answer: resend every 2 s, give up after 20 s</li>
+    </ul>
+    <div class="box bad"><b>Point of no return.</b> From here the lease never expires on silence. One grant per task → <b>0 double deliveries</b>.</div>
+    <div class="ref"><code>p2p/DepotNode.ts</code> depotPickup</div>
+  </div>
+
+  <div class="card b arrow">
+    <div class="top"><div class="num">10</div><h3>Deliver</h3></div>
+    <div class="who"><span class="chip dro">Drone</span></div>
+    <div class="plain">Fly the parcel to its drop point, wherever that is.</div>
+    <ul>
+      <li>New route to the drop point, across <b>any shard</b>, through radio dead zones. Nothing needs to be heard on the way.</li>
+      <li>Land, unload 2 s, the drone writes <b>DELIVERED</b> → gossip spreads it</li>
+      <li>Counts as <b>on time</b> if delivered by the deadline</li>
+    </ul>
+    <div class="box bad"><b>Carrier lost mid-flight?</b> The origin depot declares it failed, writes <b>ABORTED</b> and orders exactly <b>one replacement</b> task → <span class="loop">back to step 2</span>.</div>
+    <div class="ref"><code>sim/LocalAgentController.ts</code> doWork</div>
+  </div>
+
+  <div class="card b">
+    <div class="top"><div class="num">11</div><h3>Next job, or home to charge</h3></div>
+    <div class="who"><span class="chip dro">Drone</span></div>
+    <div class="plain">Idle again. Bid from where it stands, or head home.</div>
+    <ul>
+      <li>A feasible task is open → <span class="loop" style="color:var(--dro)">back to step 5</span> straight from the drop point</li>
+      <li>Nothing for 1.5 s, or battery &lt; 45 % → route to the <b>home pad</b></li>
+      <li>At home: charge if &lt; 60 % (up to 95 %), or top up while waiting</li>
+      <li>Every bid already reserved energy for <b>drop → home</b>, so the drone always makes it back (I5)</li>
+      <li>Under STRICT: a drone leaving its home catchment or charging <b>hands back its shard lease</b></li>
+    </ul>
+    <div class="ref"><code>sim/LocalAgentController.ts</code> doIdle · doCharge</div>
+  </div>
+</div>
+
+<!-- ================= BOTTOM ================= -->
+<div class="phase"><span class="tag">ALWAYS ON</span><h2>When things go wrong, and what travels on the radio</h2></div>
+<div class="bottom">
+  <div class="panel" style="border-top:8px solid var(--bad)">
+    <h3>Faults the protocol absorbs</h3>
+    <div class="box bad"><b>A drone dies.</b> Neighbours track its heartbeats with a phi-accrual detector: ALIVE → SUSPECT (φ 5) → UNREACHABLE (φ 9) → ask 3 peers to probe → <b>DECLARED_FAILED</b> (distress call, 2 observers agree, or 60 s silence). Its unpicked jobs re-open after their lease; a parcel it carried is aborted and replaced once.</div>
+    <div class="box bad"><b>The radio splits.</b> Each side keeps working under its partition policy. On heal, digests sync the copies in 2–4 s. Merge order: <b>epoch › state › lower owner id › renew</b>, so every copy ends up identical.</div>
+    <div class="box bad"><b>Clocks drift.</b> Every timer uses the node's own clock; the 2 % margin + 2 s grace keeps leases safe.</div>
+    <div class="box rad"><b>The "hub" dies.</b> There isn't one. Nothing changes: 72.5 % on time healthy, 72.5 % after the fault (central dispatcher: 74.5 % → 44.7 %).</div>
+  </div>
+
+  <div class="panel">
+    <h3>Messages on the radio</h3>
+    <table>
+      <tr><th>Message</th><th>From → to</th><th>Purpose</th></tr>
+      <tr><td><code>HEARTBEAT</code></td><td>all → in range</td><td>position, 10 Hz; failure detection</td></tr>
+      <tr><td><code>GOSSIP_DELTA</code></td><td>all → in range</td><td>changed task / status records</td></tr>
+      <tr><td><code>GOSSIP_DIGEST</code></td><td>all → in range</td><td>"what I have"; repair gaps</td></tr>
+      <tr><td><code>CLAIM</code></td><td>drone → in range</td><td>auction bid (cost)</td></tr>
+      <tr><td><code>PICKUP_REQ</code></td><td>drone → depot</td><td>"give me this parcel"</td></tr>
+      <tr><td><code>PICKUP_GRANT</code> / <code>TASK_TAKEN</code></td><td>depot → drone</td><td>yes / no</td></tr>
+      <tr><td><code>SHARD_LEASE</code></td><td>drone ↔ depot</td><td>STRICT policy only</td></tr>
+      <tr><td><code>PROBE</code> / <code>PROBE_ACK</code></td><td>drone ↔ drone</td><td>"can you hear X?"</td></tr>
+      <tr><td><code>DISTRESS</code></td><td>drone → all</td><td>"I'm going down"</td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3>Who decides what</h3>
+    <table>
+      <tr><th>Decision</th><th>Made by</th></tr>
+      <tr><td>Create a task</td><td>origin depot</td></tr>
+      <tr><td>Which drone takes it</td><td><b>the drones</b>, by auction</td></tr>
+      <tr><td>Commit, renew, release, DELIVERED</td><td>the owning drone</td></tr>
+      <tr><td>Pickup grant (PICKED_UP)</td><td>origin depot, once</td></tr>
+      <tr><td>Re-open after lease expiry</td><td>origin depot</td></tr>
+      <tr><td>Abort + replacement</td><td>origin depot</td></tr>
+      <tr><td>Route and collision avoidance</td><td>each drone, alone</td></tr>
+    </table>
+    <p style="font-size:14px;color:var(--muted);margin-top:10px">One writer per kind of change is what makes the copies safe to merge. A depot only decides about parcels on its own shelf. If it goes down, those parcels couldn't leave anyway.</p>
+  </div>
+</div>
+
+<div class="foot">
+  <span>PACT · numbers are the simulator defaults in <code>sim3d/src/scenario/defaults.ts</code>, <code>sim/config.ts</code>, <code>p2p/contracts.ts</code>. Benchmark: <code>results/summary.md</code> (coastal_metro, 6 drones, 30 seeds).</span>
+  <span>Simulation only. No claim of real-world flight readiness.</span>
+</div>
+</body>
+</html>
