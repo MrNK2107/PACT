@@ -124,6 +124,11 @@ export class P2PNode {
   private readonly pickups = new Map<string, PendingPickup>();
   /** Tasks whose pickup was already answered with a grant to the controller. */
   private readonly handedOut = new Set<string>();
+  /**
+   * Unfenced ablation only (`cfg.fence` false, Decision 25): parcels the depot physically handed me, whatever my
+   * replica says about their owner. A drone holding a parcel delivers it. Always empty under the real protocol.
+   */
+  private readonly physical = new Set<string>();
   private readonly health = new Map<NodeId, PeerHealth>();
   private suspects: NodeId[] = [];
   private statusSeq = 0;
@@ -334,6 +339,7 @@ export class P2PNode {
 
   /** Do I hold the task? Pre-pickup: owner in my replica and my lease has not lapsed. Post-pickup: owner. */
   holds(taskId: string): boolean {
+    if (this.physical.has(taskId)) return true;
     const rec = this.replica.getTask(taskId);
     if (!rec || rec.owner !== this.id) return false;
     if (rec.state === 'PICKED_UP' || rec.state === 'DELIVERED') return true;
@@ -354,7 +360,14 @@ export class P2PNode {
       // a second pickup of a parcel already handed over is refused, as on the global board (the controller retries
       // its pickup when it cannot plan the delivery leg; the baselines then drop the task)
       this.forget(taskId);
+      this.physical.delete(taskId);
       return 'TASK_TAKEN';
+    }
+    if (this.physical.has(taskId) && !(rec && rec.owner === this.id && rec.state === 'PICKED_UP')) {
+      // unfenced ablation: the depot handed me the parcel although my replica shows another owner; I carry it
+      this.pickups.delete(taskId);
+      this.handedOut.add(taskId);
+      return 'PICKUP_GRANT';
     }
     if (rec && rec.owner === this.id && rec.state === 'PICKED_UP') {
       // the grant reached me (answer or gossip)
@@ -390,6 +403,19 @@ export class P2PNode {
   /** DELIVERED, written by the owner at the drop (beats ABORTED on the rank tie). */
   complete(taskId: string, lateS: number): void {
     const rec = this.replica.getTask(taskId) ?? this.own.get(taskId);
+    if (this.physical.delete(taskId) && rec && rec.owner !== this.id) {
+      // unfenced ablation: I deliver a parcel the depot handed me while the record names another owner (a duplicate
+      // hand-over); record the delivery as mine unless the task is already delivered
+      if (rec.state !== 'DELIVERED') {
+        const d: TaskRecord = { ...rec, state: 'DELIVERED', owner: this.id };
+        if (this.write(d)) {
+          this.gossip.urgent();
+          this.emit({ type: 'board_delivered', agent: this.id, data: { task: taskId, late: Math.max(0, lateS), node: this.id, unfenced: true } });
+        }
+      }
+      this.forget(taskId);
+      return;
+    }
     if (!rec || rec.owner !== this.id || (rec.state !== 'PICKED_UP' && rec.state !== 'ABORTED')) return;
     const d: TaskRecord = { ...rec, state: 'DELIVERED' };
     if (this.write(d)) {
@@ -401,6 +427,7 @@ export class P2PNode {
 
   /** Owner gives the task back: pre-pickup re-open (owner release), or ABORTED for a parcel I carry back. */
   release(taskId: string, reason = 'released'): void {
+    this.physical.delete(taskId);
     const rec = this.replica.getTask(taskId);
     if (rec && rec.owner === this.id) {
       if (isPrePickup(rec)) {
@@ -522,6 +549,11 @@ export class P2PNode {
   private onPickupAnswer(type: 'PICKUP_GRANT' | 'TASK_TAKEN', from: NodeId, a: PickupAnswerPayload): void {
     if (typeof a.task_id !== 'string') return;
     const now = this.now;
+    if (!this.cfg.fence && type === 'PICKUP_GRANT') {
+      // unfenced ablation: a grant hands me the parcel physically, before (and whatever) the merge of its record says
+      const p0 = this.pickups.get(a.task_id);
+      if (p0 && p0.result === null) this.physical.add(a.task_id);
+    }
     if (a.record && isTaskRecord(a.record) && a.record.task_id === a.task_id) {
       const out = this.replica.mergeTask(a.record, now);
       if (out !== 'unchanged') this.onMerged({ tasks: [{ task_id: a.task_id, outcome: out }], status: [], shards: [] });
@@ -533,6 +565,10 @@ export class P2PNode {
       pp.result = 'PICKUP_GRANT';
       this.tracker.markPickedUp(a.task_id);
       this.own.set(a.task_id, rec);
+    } else if (type === 'PICKUP_GRANT' && this.physical.has(a.task_id)) {
+      // unfenced ablation: carrying a parcel the record gives to someone else; no lease of mine to keep alive
+      pp.result = 'PICKUP_GRANT';
+      this.tracker.drop(a.task_id);
     } else if (type === 'TASK_TAKEN') {
       pp.result = 'TASK_TAKEN';
       this.tracker.drop(a.task_id);

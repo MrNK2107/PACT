@@ -13,7 +13,8 @@
     "bench": "vite-node scripts/bench.ts",
     "sweep": "vite-node scripts/sweep.ts",
     "plots": "vite-node scripts/plots.ts",
-    "radiomap": "vite-node scripts/radiomap.ts"
+    "radiomap": "vite-node scripts/radiomap.ts",
+    "scale": "vite-node scripts/scale.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.3",

@@ -20,7 +20,13 @@ export type MessageType =
   | 'SHARD_LEASE'
   | 'PROBE'
   | 'PROBE_ACK'
-  | 'DISTRESS';
+  | 'DISTRESS'
+  // evaluation-only `leader_elect` competitor (Decision 26): Raft RPCs, routed hop by hop
+  | 'ELECT_REQ'
+  | 'ELECT_VOTE'
+  | 'LEADER_HB'
+  | 'LEADER_ACK'
+  | 'ASSIGN';
 
 /** PRD 9.1 message envelope. `dst` is `'*'` for broadcast. Receivers ignore unknown fields (NFR-3). */
 export interface Envelope<P = unknown> {

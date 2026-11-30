@@ -6,7 +6,7 @@ import { createWorld } from '../world/buildWorld';
 import { scoreTask, type ScoreContext } from './AgentCoordinator';
 import { assignGreedy, CentralHub, type HubDrone } from './CentralHub';
 import { SimulationEngine } from './SimulationEngine';
-import { allocationOf, SYSTEM_IDS, type SystemId } from './systems';
+import { allocationOf, dependsOnHub, depotFence, isFenced, isP2P, SYSTEM_IDS, usesRadioMap, type SystemId } from './systems';
 
 /** TC-11 baselines: the central planner, the hub service, system selection and the kill_service fault. */
 
@@ -32,7 +32,43 @@ function hubDrones(eng: SimulationEngine, over: Partial<ScoreContext> = {}): Hub
 
 describe('systems', () => {
   it('maps every system to an allocation mode', () => {
-    expect(SYSTEM_IDS.map(allocationOf)).toEqual(['auction', 'auction', 'central', 'central', 'greedy', 'cbba']);
+    expect(SYSTEM_IDS.map(allocationOf)).toEqual(['auction', 'auction', 'central', 'central', 'greedy', 'cbba', 'auction', 'central']);
+  });
+
+  it('pact_nofence (Decision 25) is pact on the P2P stack with only the depot fence off, and is not gated', () => {
+    expect(SYSTEM_IDS).toContain('pact_nofence');
+    expect(isP2P('pact_nofence')).toBe(true);
+    expect(usesRadioMap('pact_nofence')).toBe(usesRadioMap('pact'));
+    expect(allocationOf('pact_nofence')).toBe('auction');
+    expect(isFenced('pact_nofence')).toBe(false);
+    expect(depotFence('pact_nofence')).toBe(false);
+    for (const s of SYSTEM_IDS.filter((x) => x !== 'pact_nofence')) expect(depotFence(s)).toBe(true);
+    expect(SYSTEM_IDS.filter((s) => !isFenced(s))).toEqual(['cbba_plain', 'pact_nofence']);
+  });
+
+  it('the engine runs pact_nofence on the P2P stack with the depot fence off, and pact with it on', () => {
+    const n = engine('pact_nofence');
+    expect(n.p2p).toBe(true);
+    expect(n.p2pConfig.fence).toBe(false);
+    expect(n.p2pConfig.radioMap.enabled).toBe(true);
+    expect(n.board.fenced).toBe(true); // the ledger view is the same as under pact
+    const p = engine('pact');
+    expect(p.p2pConfig.fence).toBe(true);
+    expect(engine('cbba_plain').board.fenced).toBe(false);
+  });
+
+  it('leader_elect (Decision 26) is a hub system that elects a leader; fenced through the shared board', () => {
+    expect(SYSTEM_IDS).toContain('leader_elect');
+    expect(isP2P('leader_elect')).toBe(false);
+    expect(allocationOf('leader_elect')).toBe('central');
+    expect(isFenced('leader_elect')).toBe(true);
+    expect(SYSTEM_IDS.filter(dependsOnHub)).toEqual(['central_hub_loss', 'leader_elect']);
+    const e = engine('leader_elect');
+    expect(e.hub).not.toBeNull();
+    expect(e.election).not.toBeNull();
+    expect(e.board.fenced).toBe(true);
+    expect([...e.election!.nodes.keys()]).toEqual(e.agents.map((a) => a.id));
+    for (const s of SYSTEM_IDS.filter((x) => x !== 'leader_elect')) expect(engine(s).election).toBeNull();
   });
 
   it('scenario files may pick a system and unknown systems are rejected', () => {
@@ -107,12 +143,35 @@ describe('baseline systems in the engine', () => {
     expect(pact.events.some((e) => e.type === 'claimed' && e.t > 30.01)).toBe(true);
   });
 
+  it('leader_elect: no election while the hub lives; after kill_service a leader is elected over the radio and dispatches', { timeout: 60000 }, () => {
+    const faults: FaultDef[] = [{ t: 30, type: 'kill_service', name: 'central_hub' }];
+    const eng = run(engine('leader_elect', faults), 300);
+    expect(eng.hub!.alive).toBe(false);
+    const k = eng.events.find((e) => e.type === 'fault' && (e.data as { type?: string }).type === 'kill_service');
+    expect(k?.data).toMatchObject({ affected: true });
+    const elected = eng.events.filter((e) => e.type === 'leader_elected');
+    expect(eng.events.filter((e) => (e.type === 'leader_elected' || e.type === 'election_started') && e.t < 30)).toEqual([]);
+    expect(elected.length).toBeGreaterThan(0);
+    expect(elected[0].t).toBeGreaterThan(30 + 1.5 - 1e-9);
+    // at most one leader per term
+    const terms = elected.map((e) => e.data.term as number);
+    expect(new Set(terms).size).toBe(terms.length);
+    expect(eng.events.filter((e) => e.type === 'hub_dispatch' && e.t > 30.01)).toEqual([]);
+    expect(eng.events.some((e) => e.type === 'leader_dispatch')).toBe(true);
+    expect(eng.events.some((e) => e.type === 'claimed' && e.t > 30.01)).toBe(true);
+    const delivered = eng.events.filter((e) => e.type === 'delivered').map((e) => e.data.task);
+    expect(new Set(delivered).size).toBe(delivered.length);
+    // Raft traffic travels over the radio and is counted
+    const types = new Set(eng.agents.flatMap((a) => Object.keys(eng.net.stats(a.id).byType)));
+    for (const t of ['ELECT_REQ', 'ELECT_VOTE', 'LEADER_HB', 'LEADER_ACK']) expect(types.has(t)).toBe(true);
+  });
+
   it('kill_service of an unknown service is reported as failed', () => {
     const eng = run(engine('pact', [{ t: 1, type: 'kill_service', name: 'billing' }]), 2);
     expect(eng.events.some((e) => e.type === 'fault_kill_service_failed')).toBe(true);
   });
 
-  it.each(['central_hub_loss', 'greedy_nearest'] as SystemId[])('%s is deterministic (AT-01)', { timeout: 60000 }, (sys) => {
+  it.each(['central_hub_loss', 'greedy_nearest', 'leader_elect'] as SystemId[])('%s is deterministic (AT-01)', { timeout: 60000 }, (sys) => {
     const faults: FaultDef[] = [{ t: 40, type: 'kill_service', name: 'central_hub' }];
     expect(run(engine(sys, faults), 90).eventHash()).toBe(run(engine(sys, faults), 90).eventHash());
   });

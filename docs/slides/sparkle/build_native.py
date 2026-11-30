@@ -244,11 +244,11 @@ def s1_opening(prs, s):
     vals = [
         ["Decentralized Multi-agent Coordination for Autonomous Logistics"],
         ["PACT: Partition-Aware Coordination for Transport"],
-        ["PANGnovates · Saveetha Engineering College"],
-        ["Nanda Kishor Suresh Priya: Team Lead & System Architect",
+        ["PANGnovates - Saveetha Engineering College"],
+        ["Nanda Kishor Suresh Priya: Team Lead & Systems Engineer",
          "Ganesh Kumar T: Robotics & Simulation Engineer",
-         "Aman Singh: Verification & Benchmarking Lead",
-         "Paul Shervin P: Research & Documentation Lead",
+         "Aman Singh: Verification & Test Engineer",
+         "Paul Shervin P: Research & Hardware Engineer",
          "Dr. Karthika R N: Project Guide / Mentor"],
     ]
     for p, lines in zip(ph, vals):

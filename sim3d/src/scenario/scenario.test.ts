@@ -36,6 +36,11 @@ describe('scenario files', () => {
     expect(() => loadScenario(parseScenarioYaml('world: { size_m: [4000, 3000] }', 'rect.yaml'), 'rect.yaml')).toThrow(/square/);
     expect(() => loadScenario(parseScenarioYaml('world: { depots: 12 }', 'many.yaml'), 'many.yaml')).toThrow(/depots/);
     expect(() => loadScenario(parseScenarioYaml('workload: { tasks: tasks/missing.yaml }', 'ref.yaml'), 'ref.yaml')).toThrow(/missing\.yaml/);
+    // clock_drift ppm: a stalled clock (-990000, 1 % rate) is allowed; a stopped (-1e6) or too-fast one is not
+    const drift = (ppm: number) => loadScenario(parseScenarioYaml(`faults: [{ t: 0, type: clock_drift, id: A01, ppm: ${ppm} }]`, 'drift.yaml'), 'drift.yaml');
+    expect(drift(-990000).faults[0]).toMatchObject({ type: 'clock_drift', ppm: -990000 });
+    expect(() => drift(-1000000)).toThrow(/ppm/);
+    expect(() => drift(100001)).toThrow(/ppm/);
   });
 
   it('maps PRD ground {x, y} onto world {x, z} and builds the world from the scenario', () => {

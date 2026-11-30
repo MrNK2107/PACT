@@ -13,12 +13,8 @@ from pptx.oxml.ns import qn
 
 import build_native as B
 from build_native import clear_body, find_slide
-from build_s_diff import diff
-from build_s_future import future
-from build_s_proto import proto
 from build_s_title import opening
-from build_v6 import innovation
-from build_v7 import technical
+from build_v10 import diff, future, innovation, proto, technical  # v10: question-led, large type, sources
 
 OUT_FILE = os.path.join(B.OUT, "INSP27001692_PANGnovates.pptx")
 

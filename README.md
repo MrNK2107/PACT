@@ -35,13 +35,14 @@ The same protocol is implemented twice:
 |---|---|---|
 | Hub killed at t = 180 s: on-time rate | **72.5 %** (no drop) | central fleet 74.5 % → **44.7 %** |
 | Deliveries per run after hub loss | **19.0** | central fleet 19.3 → 7.0 |
-| Duplicate deliveries, 240 runs with 5-minute radio splits | **0** | plain auction: up to 17.8 per run |
-| Failed carrier: kill → replacement claimed (median) | **9.7 s** | 66.1–71.6 s |
+| Duplicate deliveries, 180 PACT runs with 5-minute radio splits | **0** | plain auction: 3.7–17.8 per run |
+| Failed carrier: declared lost / replacement claimed (median) | **3.7 s** / 9.7 s | fixed 60 s timeout (our setting) / 66.1–71.6 s |
 | Radio shadows (canyon map): false failovers per run | **6.3** (planned silence) | 14.3 with fixed leases |
 | Ownership model check (TLA+ / TLC) | **0 violations** in 201,334,513 states | mutants without the fence or the drift margin fail in 9 steps |
-| Automated tests | 391 sim3d (1 skipped), 75 / 75 scenario acceptance; AeroPACT 692 (92 skipped), acceptance 9 / 9, PX4 SITL 4 / 4 | |
+| Fleet 6 → 48 drones (hub loss, 10 seeds) | **0** duplicates at every size; 74 → 85 msgs / drone / min, radio 1.2 → 6.6 KB/s per drone (grows with fleet) | plain auction: 0.3 → 10.4 duplicates per run |
+| Automated tests | 422 sim3d (1 skipped), 75 / 75 scenario acceptance; AeroPACT 692 (92 skipped), acceptance 9 / 9, PX4 SITL 4 / 4 | |
 
-Sources: `results/summary.md` and `results/recovery.json` (30 seeds × 900 s per system), `results/sweep/sweep.md`, `results/radiomap/summary.md`, `docs/formal/RESULTS.md`. AT-05 passes at 30 seeds (PACT drops 0 %, the central fleet 40 %). Caveats: the plain auction matches PACT's on-time rate only by delivering parcels twice (86 duplicates in 120 runs), and two sweep runs (STRICT policy, canyon map) logged one loss of separation each.
+Sources: `results/summary.md`, `results/scale/summary.md` and `results/recovery.json` (30 seeds × 900 s per system), `results/sweep/sweep.md`, `results/radiomap/summary.md`, `docs/formal/RESULTS.md`. AT-05 passes at 30 seeds (PACT drops 0 %, the central fleet 40 %). Caveats: the plain auction matches PACT's on-time rate only by delivering parcels twice (86 duplicates in 120 runs), and two sweep runs (STRICT policy, canyon map) logged one loss of separation each.
 
 ## Quick start: sim3d (browser)
 

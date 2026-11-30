@@ -235,7 +235,7 @@ export function acceptanceChecks(rows: readonly BenchRow[], healthy = 's0_health
   const dup = fenced.reduce((a, r) => a + r.duplicateDeliveries, 0);
   const zom = fenced.reduce((a, r) => a + r.zombiePickups, 0);
   const unf = rows.filter((r) => !isFenced(r.system));
-  const unfNote = unf.length ? `; unfenced (cbba_plain, not gated): duplicate deliveries ${unf.reduce((a, r) => a + r.duplicateDeliveries, 0)} in ${unf.length} runs` : '';
+  const unfNote = unf.length ? `; unfenced (${[...new Set(unf.map((r) => r.system))].join(', ')}; not gated): duplicate deliveries ${unf.reduce((a, r) => a + r.duplicateDeliveries, 0)} in ${unf.length} runs` : '';
   out.push({ id: 'Invariants I1 / I3', pass: dup === 0 && zom === 0, detail: `${rows.length} runs completed; fenced systems: duplicate deliveries ${dup}, zombie pickups ${zom}${unfNote} (the AT-12 policy sweep is \`make sweep\`)` });
   return out;
 }
@@ -279,6 +279,8 @@ export function summaryMarkdown(rows: readonly BenchRow[], o: { seeds: number; w
   L.push('- `central_hub_loss`: the same hub; `kill_service(central_hub)` stops all new dispatches.');
   L.push('- `greedy_nearest`: decentralised, nearest feasible task first, no priorities, deadlines or bids.');
   L.push('- `cbba_plain`: the PACT radio auction on an unfenced board: no atomic claim, no leases, no depot arbitration (duplicates are expected and not gated).');
+  if (systems.includes('pact_nofence')) L.push('- `pact_nofence`: evaluation-only ablation (Decision 25): `pact` with only the depot epoch fence removed; the depot hands the parcel to any drone that asks while the task is not delivered / aborted (not gated).');
+  if (systems.includes('leader_elect')) L.push('- `leader_elect`: evaluation-only competitor (Decision 26): `central_hub_loss` while the hub lives; after `kill_service(central_hub)` the drones elect a dispatcher by Raft-style leader election over the simulated radio (strict majority of the roster, PreVote + CheckQuorum, RPCs routed hop by hop via drones and depots), and the leader assigns the idle drones it hears with the hub rule. Claims use the same atomic, leased board as the central baselines (fenced, gated).');
   L.push('');
   return L.join('\n');
 }

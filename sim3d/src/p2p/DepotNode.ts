@@ -41,6 +41,7 @@ import {
   abortRecord,
   depotAcceptHandBack,
   depotPickup,
+  depotPickupUnfenced,
   depotShardLeaseDecision,
   isPrePickup,
   observerLeaseExpired,
@@ -83,6 +84,8 @@ export class DepotNode {
   private readonly onWrite: WriteHook;
   /** Grant memory (outside the merge): task -> the owner and epoch the parcel was handed to. */
   private readonly grants = new Map<string, { owner: NodeId; epoch: number }>();
+  /** Unfenced ablation only (`cfg.fence` false, Decision 25): every drone this depot handed each task to. */
+  private readonly grantees = new Map<string, Set<NodeId>>();
   /** Replacements ordered per aborted task (exactly once). */
   private readonly replaced = new Map<string, string>();
   /** Depot-local time of the last grant / renewal per shard. */
@@ -200,7 +203,8 @@ export class DepotNode {
         continue;
       }
       const g = this.grants.get(id);
-      if (g && (rec.state === 'UNASSIGNED' || isPrePickup(rec))) {
+      // the unfenced ablation (Decision 25) never re-fences a grant
+      if (g && this.cfg.fence && (rec.state === 'UNASSIGNED' || isPrePickup(rec))) {
         // belt and braces: something out-ranked a parcel I handed out; re-state the grant at the higher epoch
         const fence: TaskRecord = { ...rec, state: 'PICKED_UP', owner: g.owner };
         if (this.write(fence)) {
@@ -281,14 +285,21 @@ export class DepotNode {
       const out = this.replica.mergeTask(req.task, now);
       if (out !== 'unchanged') this.live.add(id);
     }
-    const d = depotPickup({ depot: this.id, depotRecord: this.replica.getTask(id), carried: req.task, requester: from, epoch: req.epoch, granted: this.grants.get(id) ?? null });
+    const d = this.cfg.fence
+      ? depotPickup({ depot: this.id, depotRecord: this.replica.getTask(id), carried: req.task, requester: from, epoch: req.epoch, granted: this.grants.get(id) ?? null })
+      : depotPickupUnfenced({ depot: this.id, depotRecord: this.replica.getTask(id), carried: req.task, requester: from, epoch: req.epoch, granted: this.grantees.get(id) ?? new Set() });
     if (d.record && d.record.origin_depot === this.id) {
       if (this.write(d.record)) this.gossip.urgent();
     }
     const answer: PickupAnswerPayload = { task_id: id, epoch: req.epoch, record: this.replica.getTask(id) ?? null };
     if (d.kind === 'PICKUP_GRANT') {
       if (!d.regrant) {
-        this.grants.set(id, { owner: from, epoch: d.record.epoch });
+        if (this.cfg.fence || !this.grants.has(id)) this.grants.set(id, { owner: from, epoch: d.record.epoch });
+        if (!this.cfg.fence) {
+          const set = this.grantees.get(id) ?? new Set<NodeId>();
+          set.add(from);
+          this.grantees.set(id, set);
+        }
         this.counters.grants++;
       }
       this.emit({ type: 'board_pickup_grant', agent: from, data: { task: id, epoch: d.record.epoch, node: this.id, regrant: d.regrant } });
