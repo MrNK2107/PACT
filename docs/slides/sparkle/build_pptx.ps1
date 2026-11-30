@@ -64,12 +64,12 @@ $open = $p.Slides.Item(1)
 $ph = @($open.Shapes | Where-Object { $_.Type -eq 14 } | Sort-Object { $_.Top })
 $ph[0].TextFrame.TextRange.Text = "Decentralized Multi-agent Coordination for Autonomous Logistics"
 $ph[1].TextFrame.TextRange.Text = "PACT: Partition-Aware Coordination for Transport"
-$ph[2].TextFrame.TextRange.Text = "PANGnovates · Saveetha Engineering College"
+$ph[2].TextFrame.TextRange.Text = "PANGnovates - Saveetha Engineering College"
 $ph[3].TextFrame.TextRange.Text = (@(
-  "Nanda Kishor Suresh Priya: Team Lead & System Architect",
+  "Nanda Kishor Suresh Priya: Team Lead & Systems Engineer",
   "Ganesh Kumar T: Robotics & Simulation Engineer",
-  "Aman Singh: Verification & Benchmarking Lead",
-  "Paul Shervin P: Research & Documentation Lead",
+  "Aman Singh: Verification & Test Engineer",
+  "Paul Shervin P: Research & Hardware Engineer",
   "Dr. Karthika R N: Project Guide / Mentor") -join "`r")
 $ph[3].TextFrame.TextRange.Font.Size = 15
 $ph[3].TextFrame.TextRange.ParagraphFormat.SpaceBefore = 0
